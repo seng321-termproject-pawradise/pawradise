@@ -106,6 +106,18 @@ pawradise/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   └── PULL_REQUEST_TEMPLATE.md
+├── backend/
+│   ├── alembic/
+│   ├── app/
+│   │   ├── core/
+│   │   ├── models/
+│   │   ├── repositories/
+│   │   ├── routers/
+│   │   ├── schemas/
+│   │   └── services/
+│   └── tests/
+├── frontend/
+│   └── src/
 ├── api/
 │   └── openapi.yaml
 ├── docs/
@@ -121,6 +133,8 @@ pawradise/
 │   ├── 08-nfr.md
 │   ├── 09-ui-ux.md
 │   └── 10-deployment-plan.md
+├── docker-compose.yml
+├── .env.example
 ├── CONTRIBUTING.md
 ├── CONTRIBUTIONS.md
 ├── LICENSE
@@ -142,17 +156,58 @@ pawradise/
 
 ### Prerequisites
 
-The project development environment and installation procedures will be documented as implementation progresses.
+- Docker Desktop (for the full system)
+- Python 3.12 and Node.js 20 or newer (for local development)
 
-The planned technologies include:
+### Run the full system with Docker
 
-- Node.js and npm for the React frontend.
-- Python for the FastAPI backend.
-- MySQL for database management.
+```bash
+cp .env.example .env    # Windows: copy .env.example .env
+docker compose up --build
+```
 
-### Installation and Execution
+The API is available at http://127.0.0.1:8000 (Swagger UI: http://127.0.0.1:8000/docs). On the first start MySQL needs about 30 seconds; if the backend stops before MySQL is ready, run `docker compose up -d backend` again (DevOps adds health checks in a later PR).
 
-Detailed installation, configuration, and execution instructions will be provided when the application implementation and environment configuration are established.
+### Local development
+
+Backend (uses SQLite by default):
+
+```bash
+cd backend
+cp ../.env.example .env
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+Frontend (requests to `/api` are forwarded to the backend on port 8000):
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
+
+### Tests
+
+```bash
+cd backend
+pytest --cov=app --cov-report=term-missing
+```
+
+### Database changes
+
+After changing a model, create and apply a migration:
+
+```bash
+cd backend
+alembic revision --autogenerate -m "short description"
+alembic upgrade head
+```
 
 ## 10. Project Documentation
 
