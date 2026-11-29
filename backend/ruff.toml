@@ -1,0 +1,6 @@
+# Ruff settings for the backend. The CI pins the ruff version (see .github/workflows/ci.yml).
+target-version = "py312"
+line-length = 100
+
+# Alembic migration files are generated code and are not linted.
+extend-exclude = ["alembic"]
