@@ -1,0 +1,46 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+
+import AppLayout from './layouts/AppLayout'
+import Placeholder from './pages/Placeholder'
+
+// Temporary until login is implemented (US-01): set in the browser console with
+// localStorage.setItem('pawradise_role', 'ADMIN') and reload.
+const role = localStorage.getItem('pawradise_role') ?? 'ADOPTER'
+
+const page = (title) => <Placeholder title={title} />
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/login" element={page('1 – Login')} />
+      <Route path="/register" element={page('2 – Register')} />
+
+      <Route element={<AppLayout role={role} />}>
+        {/* Adopter */}
+        <Route path="/animals" element={page('3 – Animal Listing')} />
+        <Route path="/animals/:animalId" element={page('4 – Animal Detail')} />
+        <Route path="/animals/:animalId/apply" element={page('5 – Adoption Application Form')} />
+        <Route path="/my-applications" element={page('6 – My Applications')} />
+        <Route path="/my-applications/:applicationId" element={page('7 – Application Detail')} />
+
+        {/* Shelter Owner */}
+        <Route path="/shelter/profile" element={page('8 – Shelter Profile')} />
+        <Route path="/shelter/animals" element={page('9 – Animal Management')} />
+        <Route path="/shelter/animals/new" element={page('10 – Add Animal')} />
+        <Route path="/shelter/animals/:animalId/edit" element={page('11 – Edit Animal')} />
+        <Route path="/shelter/applications" element={page('12 – Application Management')} />
+        <Route path="/shelter/applications/:applicationId" element={page('13 – Application Review')} />
+        <Route path="/shelter/animals/:animalId/history" element={page('14 – Animal Status History')} />
+        <Route path="/shelter/animals/:animalId/handover" element={page('15 – Handover')} />
+
+        {/* Admin */}
+        <Route path="/admin/users" element={page('16 – User Management')} />
+        <Route path="/admin/shelter-requests" element={page('17 – Shelter Registration Requests')} />
+        <Route path="/admin/shelter-requests/:shelterId" element={page('18 – Shelter Registration Review')} />
+      </Route>
+
+      <Route path="*" element={page('Error 404 – Page not found')} />
+    </Routes>
+  )
+}
