@@ -137,7 +137,16 @@ paths:
                 status: 401
                 error: UNAUTHORIZED
                 message: Invalid email or password.
-
+        '403':
+          description: The account is banned (BR-07)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 403
+                error: FORBIDDEN
+                message: Your account is banned
   /auth/logout:
     post:
       tags: [Authentication]
