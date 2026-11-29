@@ -1,122 +1,46 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Navigate, Route, Routes } from 'react-router-dom'
 
-function App() {
-  const [count, setCount] = useState(0)
+import AppLayout from './layouts/AppLayout'
+import Placeholder from './pages/Placeholder'
 
+// Temporary until login is implemented (US-01): set in the browser console with
+// localStorage.setItem('pawradise_role', 'ADMIN') and reload.
+const role = localStorage.getItem('pawradise_role') ?? 'ADOPTER'
+
+const page = (title) => <Placeholder title={title} />
+
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <Routes>
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/login" element={page('1 – Login')} />
+      <Route path="/register" element={page('2 – Register')} />
 
-      <div className="ticks"></div>
+      <Route element={<AppLayout role={role} />}>
+        {/* Adopter */}
+        <Route path="/animals" element={page('3 – Animal Listing')} />
+        <Route path="/animals/:animalId" element={page('4 – Animal Detail')} />
+        <Route path="/animals/:animalId/apply" element={page('5 – Adoption Application Form')} />
+        <Route path="/my-applications" element={page('6 – My Applications')} />
+        <Route path="/my-applications/:applicationId" element={page('7 – Application Detail')} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {/* Shelter Owner */}
+        <Route path="/shelter/profile" element={page('8 – Shelter Profile')} />
+        <Route path="/shelter/animals" element={page('9 – Animal Management')} />
+        <Route path="/shelter/animals/new" element={page('10 – Add Animal')} />
+        <Route path="/shelter/animals/:animalId/edit" element={page('11 – Edit Animal')} />
+        <Route path="/shelter/applications" element={page('12 – Application Management')} />
+        <Route path="/shelter/applications/:applicationId" element={page('13 – Application Review')} />
+        <Route path="/shelter/animals/:animalId/history" element={page('14 – Animal Status History')} />
+        <Route path="/shelter/animals/:animalId/handover" element={page('15 – Handover')} />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        {/* Admin */}
+        <Route path="/admin/users" element={page('16 – User Management')} />
+        <Route path="/admin/shelter-requests" element={page('17 – Shelter Registration Requests')} />
+        <Route path="/admin/shelter-requests/:shelterId" element={page('18 – Shelter Registration Review')} />
+      </Route>
+
+      <Route path="*" element={page('Error 404 – Page not found')} />
+    </Routes>
   )
 }
-
-export default App
