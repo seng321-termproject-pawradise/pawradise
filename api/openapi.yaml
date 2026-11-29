@@ -26,7 +26,7 @@ info:
     defined in `ErrorResponse`.
 
 servers:
-  - url: http://localhost:8080/api
+  - url: http://localhost:8000/api
     description: Local development server (to be confirmed by the team)
 
 tags:
@@ -146,7 +146,8 @@ paths:
               example:
                 status: 403
                 error: FORBIDDEN
-                message: Your account is banned
+                message: Your account is banned.
+                
   /auth/logout:
     post:
       tags: [Authentication]
