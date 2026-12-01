@@ -1,7 +1,8 @@
+from fastapi import Depends
+
+from app.core.deps import require_role
 from app.models import User
 from app.models.enums import UserRole
-from app.core.deps import require_role
-from fastapi import Depends
 
 REGISTER = {"fullName": "Ayse Yilmaz", "email": "ayse@example.com", "password": "S3curePass!", "role": "ADOPTER"}
 
