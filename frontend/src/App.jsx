@@ -4,6 +4,7 @@ import AppLayout from './layouts/AppLayout'
 import Placeholder from './pages/Placeholder'
 import ApplicationDetail from './pages/applications/ApplicationDetail'
 import MyApplications from './pages/applications/MyApplications'
+import ShelterProfile from './pages/shelter/ShelterProfile'
 
 // Temporary until login is implemented (US-01): set in the browser console with
 // localStorage.setItem('pawradise_role', 'ADMIN') and reload.
@@ -27,7 +28,7 @@ export default function App() {
         <Route path="/my-applications/:applicationId" element={<ApplicationDetail />} />
 
         {/* Shelter Owner */}
-        <Route path="/shelter/profile" element={page('8 – Shelter Profile')} />
+        <Route path="/shelter/profile" element={<ShelterProfile />} />
         <Route path="/shelter/animals" element={page('9 – Animal Management')} />
         <Route path="/shelter/animals/new" element={page('10 – Add Animal')} />
         <Route path="/shelter/animals/:animalId/edit" element={page('11 – Edit Animal')} />

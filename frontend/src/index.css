@@ -268,3 +268,56 @@ body {
   gap: 12px;
   margin-top: 24px;
 }
+
+/* Screen 8 – Shelter Profile (US-02, US-06) */
+.alert-warning {
+  background: #fff4d6;
+  color: #946200;
+}
+
+.alert-success {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.field-wide,
+.form-actions {
+  grid-column: 1 / -1;
+}
+
+.field input,
+.field textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.required {
+  color: var(--danger);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.fact-row {
+  display: contents;
+}
