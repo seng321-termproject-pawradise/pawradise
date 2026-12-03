@@ -26,7 +26,7 @@ info:
     defined in `ErrorResponse`.
 
 servers:
-  - url: http://localhost:8080/api
+  - url: http://localhost:8000/api
     description: Local development server (to be confirmed by the team)
 
 tags:
@@ -137,7 +137,17 @@ paths:
                 status: 401
                 error: UNAUTHORIZED
                 message: Invalid email or password.
-
+        '403':
+          description: The account is banned (BR-07)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 403
+                error: FORBIDDEN
+                message: Your account is banned.
+                
   /auth/logout:
     post:
       tags: [Authentication]
