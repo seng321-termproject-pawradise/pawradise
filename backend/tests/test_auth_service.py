@@ -50,3 +50,11 @@ def test_login_banned_user_raises_forbidden(db_session):
     db_session.commit()
     with pytest.raises(Forbidden):
         auth_service.login(db_session, LoginRequest(email="ayse@example.com", password="S3curePass!"))
+
+
+def test_register_race_on_same_email_raises_conflict(db_session, monkeypatch):
+    # İkinci istek, birincisi kaydedilmeden önce kontrolü geçmiş gibi davranıyoruz
+    auth_service.register(db_session, make_register())
+    monkeypatch.setattr(auth_service.user_repository, "get_by_email", lambda db, email: None)
+    with pytest.raises(Conflict):
+        auth_service.register(db_session, make_register())
