@@ -29,17 +29,21 @@ Deliver the first working version of Pawradise (MVP) with an automated GitHub Ac
 | K14 | Issues | "No issue, no branch" also applies to code. Every story and every infrastructure task (skeleton, CI, Docker, test infrastructure, shared frontend components) has its own issue with the `sprint: 3` label. | GitHub Issues, project board |
 | K15 | Decision owners | MVP scope: Product Owner. Coverage scope: QA Engineer. Hosting or local demo: DevOps Engineer. Task assignment and issue assignment: Scrum Master, after consulting the Lead Software Architect (technical) and the Product Owner (scope). | `docs/05-team-raci.md`, Section 4.2 |
 | K16 | Parallel work on US-14 | US-14 (approval, locking, BR-08) is developed in parallel with test data, so it does not wait for US-12. | US-14 issue |
+| K17 | Review responsibilities | Every pull request needs one approval before merge. Reviewers by area: backend Lead Software Architect, frontend Fatma Nur Kodak, tests QA Engineer, CI and Docker DevOps Engineer. A reviewer who requested changes re-reviews after the fix. | Pull requests, branch protection on `develop` |
+| K18 | Ban and unban conflicts | Banning a user who is already banned, or unbanning a user who is not banned, returns 409 Conflict (as defined in OpenAPI for `banUser` and `unbanUser`). | US-04, `banUser`, `unbanUser` |
+| K19 | Admin accounts cannot be banned | An admin cannot ban an admin account, including their own: the request returns 403 Forbidden with "Admin accounts cannot be banned." Admin accounts are created only by the seed (A-03), so banning the only admin would lock everyone out of administration. | US-04, `banUser` |
+| K20 | Common lock order | Operations that lock rows use the same order: users → animals → applications (`SELECT ... FOR UPDATE`), and lock several applications in ascending ID order. Ban: lock the user, then the adopter's Pending applications, reject them and write the history in one transaction (BR-07, BR-09). Approval (US-14): lock the adopter, then the animal, then the application, and re-check after locking: not Pending → 409, BR-08 limit reached → 422. A banned adopter has no Pending applications because the ban rejects them in the same transaction, so this case is covered by the "not Pending" 409. The same order prevents deadlocks and serializes concurrent approvals for the same adopter (BR-08). | US-04 (#95), US-14 (#98) |
 
 ## Task Assignment
 
 | Member | Role | User stories | Screens | Other work |
 |---|---|---|---|---|
 | Işıl Gültekin | ARCH | US-01, US-14 | 13, 16, 17, 18 | Repository skeleton (`backend/` FastAPI with Router → Service → Repository, `frontend/` React), SQLAlchemy models, authentication, code standards, review of critical pull requests |
-| Fatma Nur Kodak | IMPL | US-10, US-11, US-12 | 1, 2, 3, 4, 5 | Shared frontend components and API client |
+| Fatma Nur Kodak | IMPL | US-10, US-11, US-12 | 1, 2, 3, 4, 5 | Shared frontend components and API client, frontend auth state (token storage, role-based route guards, sidebar) |
 | İlayda Erşin | PO | US-05, US-07, US-08 | 10, 11 | MVP scope approval, backlog owner update, story issues |
-| Şevval Sıla Çelik | SM | US-02, US-06, US-13 | 6, 7, 8, 12 | Board, tracking, decision log, RACI, `CONTRIBUTIONS.md`, release, and submission |
-| Efekan Coşkun | QA | US-03, US-04 | – | Test plan and test scenarios, test infrastructure, coverage report, 50 % threshold |
-| Aslınur İlay Tekin | DEVOPS | US-09, US-15 | 9, 14, 15 | GitHub Actions workflow, Docker Compose (health checks, admin seed), deployment |
+| Şevval Sıla Çelik | SM | US-02, US-06, US-13 | 6, 7, 8, 12 | Error screens (401, 403, 404, 409, 422), board, tracking, decision log, RACI, `CONTRIBUTIONS.md`, release, and submission |
+| Efekan Coşkun | QA | US-03, US-04 | – | Test plan and test scenarios, test infrastructure, CI test and coverage report, 50 % threshold |
+| Aslınur İlay Tekin | DEVOPS | US-09, US-15 | 9, 14, 15 | GitHub Actions workflow, Docker Compose (health checks, admin seed), deployment, link to the running system and README run instructions |
 
 ## Timeline
 
@@ -55,5 +59,5 @@ Deliver the first working version of Pawradise (MVP) with an automated GitHub Ac
 
 | Topic | Decision owner | Status |
 |---|---|---|
-| Where the system runs (hosting or local demo) | DevOps Engineer | Open |
+| Where the system runs (hosting or local demo) | DevOps Engineer | Decided (29 November 2026): local demo with `docker compose up --build`, a screen recording and README run instructions; online hosting only if time allows |
 | What the 50 % coverage includes (backend only, or backend and frontend) | QA Engineer | Open |
