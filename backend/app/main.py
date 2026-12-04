@@ -1,6 +1,12 @@
 from fastapi import FastAPI
 
+from app.core.errors import register_error_handlers
+from app.routers import admin_user, auth
+
 app = FastAPI(title="Pawradise API", version="0.2.0")
+app.include_router(auth.router)
+app.include_router(admin_user.router)
+register_error_handlers(app)
 
 
 @app.get("/api/health", tags=["Health"])
