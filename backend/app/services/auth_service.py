@@ -1,3 +1,4 @@
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core import security
@@ -17,13 +18,17 @@ def register(db: Session, data: RegisterRequest) -> User:
     email = normalize_email(data.email)
     if user_repository.get_by_email(db, email):
         raise Conflict("This email address is already registered.")
-    return user_repository.create(
-        db,
-        full_name=data.full_name.strip(),
-        email=email,
-        password_hash=security.hash_password(data.password),
-        role=UserRole(data.role),
-    )
+    try:
+        return user_repository.create(
+            db,
+            full_name=data.full_name.strip(),
+            email=email,
+            password_hash=security.hash_password(data.password),
+            role=UserRole(data.role),
+        )
+    except IntegrityError:
+        db.rollback()
+        raise Conflict("This email address is already registered.") from None
 
 
 def login(db: Session, data: LoginRequest) -> LoginResponse:

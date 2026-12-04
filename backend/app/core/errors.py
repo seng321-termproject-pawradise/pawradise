@@ -9,7 +9,7 @@ ERROR_CODES = {
     403: "FORBIDDEN",
     404: "NOT_FOUND",
     409: "CONFLICT",
-    422: "UNPROCESSABLE_ENTITY",
+    422: "UNPROCESSABLE_CONTENT",
 }
 
 
@@ -30,7 +30,10 @@ class Unauthorized(AppError):
 
 
 class Forbidden(AppError):
-    def __init__(self, message: str = "You do not have permission to perform this action."):
+    def __init__(
+        self,
+        message: str = "You do not have permission to perform this action.",
+    ):
         super().__init__(403, message)
 
 
@@ -44,22 +47,40 @@ class Conflict(AppError):
         super().__init__(409, message)
 
 
+class Unprocessable(AppError):
+    def __init__(self, message: str):
+        super().__init__(422, message)
+
+
 def error_body(status: int, message: str) -> dict:
-    return {"status": status, "error": ERROR_CODES.get(status, "ERROR"), "message": message}
+    return {
+        "status": status,
+        "error": ERROR_CODES.get(status, "ERROR"),
+        "message": message,
+    }
 
 
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def app_error_handler(request: Request, exc: AppError):
-        return JSONResponse(status_code=exc.status, content=error_body(exc.status, exc.message))
+        return JSONResponse(
+            status_code=exc.status,
+            content=error_body(exc.status, exc.message),
+        )
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: RequestValidationError):
         first = exc.errors()[0]
         field = ".".join(str(p) for p in first["loc"] if p != "body")
         message = f"{field}: {first['msg']}" if field else first["msg"]
-        return JSONResponse(status_code=400, content=error_body(400, message))
+        return JSONResponse(
+            status_code=400,
+            content=error_body(400, message),
+        )
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error_handler(request: Request, exc: StarletteHTTPException):
-        return JSONResponse(status_code=exc.status_code, content=error_body(exc.status_code, str(exc.detail)))
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=error_body(exc.status_code, str(exc.detail)),
+        )
