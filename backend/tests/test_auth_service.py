@@ -1,4 +1,5 @@
 import pytest
+from sqlalchemy.exc import IntegrityError
 
 from app.core.errors import Conflict, Forbidden, Unauthorized
 from app.schemas.auth import LoginRequest, RegisterRequest
@@ -58,3 +59,22 @@ def test_register_race_on_same_email_raises_conflict(db_session, monkeypatch):
     monkeypatch.setattr(auth_service.user_repository, "get_by_email", lambda db, email: None)
     with pytest.raises(Conflict):
         auth_service.register(db_session, make_register())
+
+
+def test_register_other_integrity_error_is_not_turned_into_conflict(db_session, monkeypatch):
+    # A constraint violation that is not about the email must not look like "email already registered"
+    def failing_create(db, **kwargs):
+        raise IntegrityError("INSERT INTO users ...", {}, Exception("some other constraint"))
+
+    monkeypatch.setattr(auth_service.user_repository, "create", failing_create)
+    with pytest.raises(IntegrityError):
+        auth_service.register(db_session, make_register())
+
+
+def test_mysql_duplicate_email_message_is_recognized():
+    error = IntegrityError(
+        "INSERT INTO users ...",
+        {},
+        Exception("(1062, \"Duplicate entry 'ayse@example.com' for key 'users.ix_users_email'\")"),
+    )
+    assert auth_service._is_duplicate_email(error)
