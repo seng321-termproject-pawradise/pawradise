@@ -8,6 +8,9 @@ from app.models.enums import UserRole
 def get_by_id(db: Session, user_id: int) -> User | None:
     return db.get(User, user_id)
 
+def get_for_update(db: Session, user_id: int) -> User | None:
+    """Locks the user row until the transaction ends (K20: users are locked first)."""
+    return db.get(User, user_id, with_for_update=True, populate_existing=True)
 
 def get_by_email(db: Session, email: str) -> User | None:
     return db.scalar(select(User).where(User.email == email))
