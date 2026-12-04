@@ -14,6 +14,13 @@ def normalize_email(email: str) -> str:
     return email.strip().lower()
 
 
+def _is_duplicate_email(error: IntegrityError) -> bool:
+    """True if the error comes from the unique index on users.email.
+    MySQL names the index (ix_users_email), SQLite names the column (users.email)."""
+    message = str(error.orig)
+    return "ix_users_email" in message or "users.email" in message
+
+
 def register(db: Session, data: RegisterRequest) -> User:
     email = normalize_email(data.email)
     if user_repository.get_by_email(db, email):
@@ -26,9 +33,13 @@ def register(db: Session, data: RegisterRequest) -> User:
             password_hash=security.hash_password(data.password),
             role=UserRole(data.role),
         )
-    except IntegrityError:
+    except IntegrityError as error:
         db.rollback()
-        raise Conflict("This email address is already registered.") from None
+        # Only a concurrent registration with the same email becomes 409;
+        # any other constraint violation is a real error and is raised as it is.
+        if _is_duplicate_email(error):
+            raise Conflict("This email address is already registered.") from None
+        raise
 
 
 def login(db: Session, data: LoginRequest) -> LoginResponse:
