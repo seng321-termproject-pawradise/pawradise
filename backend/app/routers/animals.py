@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.models.user import User
-from app.schemas.animal import AnimalResponse, NewAnimal
+from app.schemas.animal import AnimalResponse, AnimalUpdate, NewAnimal
 from app.services.animal_service import AnimalService
 
 router = APIRouter(prefix="/api/animals", tags=["Animals"])
@@ -36,3 +36,24 @@ def create_animal(
 ) -> AnimalResponse:
     service = AnimalService(db)
     return service.create_animal(current_user=current_user, payload=payload)
+
+
+@router.patch("/{animal_id}", response_model=AnimalResponse)
+def update_animal(
+    animal_id: int,
+    payload: AnimalUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> AnimalResponse:
+    service = AnimalService(db)
+    return service.update_animal(current_user=current_user, animal_id=animal_id, payload=payload)
+
+
+@router.post("/{animal_id}/archive", response_model=AnimalResponse)
+def archive_animal(
+    animal_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> AnimalResponse:
+    service = AnimalService(db)
+    return service.archive_animal(current_user=current_user, animal_id=animal_id)

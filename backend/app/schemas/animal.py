@@ -47,6 +47,34 @@ class NewAnimal(BaseModel):
         return [_validate_http_url(u) for u in urls]
 
 
+class AnimalUpdate(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    species: str | None = Field(default=None, min_length=1, max_length=50)
+    breed: str | None = Field(default=None, max_length=100)
+    age_years: int | None = Field(default=None, alias="ageYears", ge=0)
+    gender: str | None = Field(default=None, max_length=20)
+    description: str | None = None
+    image_urls: list[str] | None = Field(default=None, alias="imageUrls")
+
+    @field_validator("image_urls")
+    @classmethod
+    def validate_optional_image_urls(cls, urls: list[str] | None) -> list[str] | None:
+        if urls is None:
+            return None
+        if not urls:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={
+                    "status": 400,
+                    "error": "Bad Request",
+                    "message": "At least one image URL is required when imageUrls is provided.",
+                },
+            )
+        return [_validate_http_url(u) for u in urls]
+
+
 class AnimalResponse(BaseModel):
     model_config = ConfigDict(populate_by_name=True, from_attributes=True)
 

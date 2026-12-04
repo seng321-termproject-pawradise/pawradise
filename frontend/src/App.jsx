@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 
 import AppLayout from './layouts/AppLayout'
 import AddAnimalPage from './pages/AddAnimalPage'
+import EditAnimalPage from './pages/EditAnimalPage'
 import Placeholder from './pages/Placeholder'
 
 // Temporary until login is implemented (US-01): set in the browser console with
@@ -29,7 +30,7 @@ export default function App() {
         <Route path="/shelter/profile" element={page('8 – Shelter Profile')} />
         <Route path="/shelter/animals" element={page('9 – Animal Management')} />
         <Route path="/shelter/animals/new" element={<AddAnimalPage />} />
-        <Route path="/shelter/animals/:animalId/edit" element={page('11 – Edit Animal')} />
+        <Route path="/shelter/animals/:animalId/edit" element={<EditAnimalPage />} />
         <Route path="/shelter/applications" element={page('12 – Application Management')} />
         <Route path="/shelter/applications/:applicationId" element={page('13 – Application Review')} />
         <Route path="/shelter/animals/:animalId/history" element={page('14 – Animal Status History')} />
