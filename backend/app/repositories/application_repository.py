@@ -12,6 +12,27 @@ from app.models.enums import AnimalStatus, ApplicationStatus
 def get_by_id(db: Session, application_id: int) -> Application | None:
     return db.get(Application, application_id)
 
+def list_applications(
+    db: Session,
+    *,
+    adopter_id: int | None = None,
+    shelter_id: int | None = None,
+    status: ApplicationStatus | None = None,
+    animal_id: int | None = None,
+) -> list[Application]:
+    """Newest first. Pass adopter_id (Adopter view) or shelter_id (Shelter Owner view)."""
+    statement = select(Application).order_by(Application.created_at.desc(), Application.id.desc())
+    if adopter_id is not None:
+        statement = statement.where(Application.adopter_id == adopter_id)
+    if shelter_id is not None:
+        statement = statement.join(Animal, Animal.id == Application.animal_id).where(
+            Animal.shelter_id == shelter_id
+        )
+    if status is not None:
+        statement = statement.where(Application.status == status)
+    if animal_id is not None:
+        statement = statement.where(Application.animal_id == animal_id)
+    return list(db.scalars(statement).all())
 
 def lock_animal(db: Session, animal_id: int) -> Animal | None:
     return db.get(Animal, animal_id, with_for_update=True, populate_existing=True)

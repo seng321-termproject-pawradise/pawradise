@@ -42,12 +42,16 @@ def require_role(*roles: UserRole):
     return checker
 
 
-def require_approved_shelter(
-    user: User = Depends(require_role(UserRole.SHELTER_OWNER)),
-    db: Session = Depends(get_db),
-) -> ShelterProfile:
-    """The shelter of the current owner; only Approved shelters may manage animals (K2)."""
+def load_approved_shelter(db: Session, user: User) -> ShelterProfile:
+    """The shelter of the given owner; only Approved shelters may manage animals (K2)."""
     shelter = shelter_repository.get_by_owner(db, user.id)
     if shelter is None or shelter.status != ShelterStatus.APPROVED:
         raise Forbidden("Your shelter registration has not been approved yet.")
     return shelter
+
+
+def require_approved_shelter(
+    user: User = Depends(require_role(UserRole.SHELTER_OWNER)),
+    db: Session = Depends(get_db),
+) -> ShelterProfile:
+    return load_approved_shelter(db, user)

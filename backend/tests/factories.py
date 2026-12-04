@@ -2,7 +2,8 @@
 
 from itertools import count
 
-from app.models import Animal, Application, ApplicationDocument, ShelterProfile, User
+from app.core.security import create_access_token
+from app.models import Animal, AnimalImage, Application, ApplicationDocument, ShelterProfile, User
 from app.models.enums import AnimalStatus, ApplicationStatus, ShelterStatus, UserRole
 
 _ids = count(1)
@@ -46,6 +47,7 @@ def make_animal(db, shelter, species="Cat", status=AnimalStatus.AVAILABLE):
         age_years=2,
         gender="Female",
         status=status,
+        images=[AnimalImage(url="https://images.example.com/animal.jpg")],
     )
     db.add(animal)
     db.flush()
@@ -74,3 +76,8 @@ def make_application(
     db.add(application)
     db.flush()
     return application
+
+
+def auth_header(user):
+    """A valid bearer token for a user created by these factories."""
+    return {"Authorization": f"Bearer {create_access_token(user.id, user.role.value)}"}
