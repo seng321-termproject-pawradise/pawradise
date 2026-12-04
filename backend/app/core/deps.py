@@ -6,9 +6,9 @@ from sqlalchemy.orm import Session
 from app.core import security
 from app.core.database import get_db
 from app.core.errors import Forbidden, Unauthorized
-from app.models import User
-from app.models.enums import UserRole
-from app.repositories import user_repository
+from app.models import ShelterProfile, User
+from app.models.enums import ShelterStatus, UserRole
+from app.repositories import shelter_repository, user_repository
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -40,3 +40,14 @@ def require_role(*roles: UserRole):
         return user
 
     return checker
+
+
+def require_approved_shelter(
+    user: User = Depends(require_role(UserRole.SHELTER_OWNER)),
+    db: Session = Depends(get_db),
+) -> ShelterProfile:
+    """The shelter of the current owner; only Approved shelters may manage animals (K2)."""
+    shelter = shelter_repository.get_by_owner(db, user.id)
+    if shelter is None or shelter.status != ShelterStatus.APPROVED:
+        raise Forbidden("Your shelter registration has not been approved yet.")
+    return shelter
