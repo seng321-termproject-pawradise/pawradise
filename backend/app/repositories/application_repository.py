@@ -59,7 +59,12 @@ def lock_other_pending_for_animal(db: Session, animal_id: int, exclude_id: int) 
 
 
 def count_reserved_or_adopted(db: Session, adopter_id: int) -> int:
-    """Animals of the adopter that count toward the BR-08 limit (Reserved or Adopted)."""
+    """Animals of the adopter that count toward the BR-08 limit (Reserved or Adopted).
+
+    This is a locking read (FOR SHARE). In MySQL (REPEATABLE READ) a plain SELECT reads
+    the snapshot taken at the first read of the transaction, i.e. before this request
+    waited for the adopter lock, so it would miss an approval committed meanwhile.
+    A locking read always sees the latest committed rows."""
     statement = (
         select(func.count(func.distinct(Animal.id)))
         .select_from(Application)
@@ -69,5 +74,6 @@ def count_reserved_or_adopted(db: Session, adopter_id: int) -> int:
             Application.status == ApplicationStatus.APPROVED,
             Animal.status.in_([AnimalStatus.RESERVED, AnimalStatus.ADOPTED]),
         )
+        .with_for_update(read=True)
     )
     return db.scalar(statement) or 0
