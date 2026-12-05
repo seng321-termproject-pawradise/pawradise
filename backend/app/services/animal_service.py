@@ -102,7 +102,7 @@ class AnimalService:
         return self._to_response(updated)
 
     def archive_animal(self, current_user: User, animal_id: int) -> AnimalResponse:
-        animal = self.repo.get_animal_by_id(animal_id)
+        animal = self.repo.get_animal_by_id(animal_id, for_update=True)
         if animal is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,

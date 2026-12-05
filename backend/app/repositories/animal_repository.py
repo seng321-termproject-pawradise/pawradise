@@ -11,8 +11,11 @@ class AnimalRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def get_animal_by_id(self, animal_id: int) -> Animal | None:
-        return self.db.get(Animal, animal_id)
+    def get_animal_by_id(self, animal_id: int, *, for_update: bool = False) -> Animal | None:
+        stmt = select(Animal).where(Animal.id == animal_id)
+        if for_update:
+            stmt = stmt.with_for_update()
+        return self.db.scalar(stmt)
 
     def update_animal(
         self,
