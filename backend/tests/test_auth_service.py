@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from app.core.errors import Conflict, Forbidden, Unauthorized
 from app.schemas.auth import LoginRequest, RegisterRequest
 from app.services import auth_service
-
+from app.models import User
 
 def make_register(**overrides):
     data = {"full_name": "Ayse Yilmaz", "email": "Ayse@Example.com", "password": "S3curePass!", "role": "ADOPTER"}
@@ -78,3 +78,15 @@ def test_mysql_duplicate_email_message_is_recognized():
         Exception("(1062, \"Duplicate entry 'ayse@example.com' for key 'users.ix_users_email'\")"),
     )
     assert auth_service._is_duplicate_email(error)
+
+    def test_session_is_usable_after_duplicate_email_conflict(db_session, monkeypatch):
+    auth_service.register(db_session, make_register())
+    with monkeypatch.context() as patch:
+        patch.setattr(auth_service.user_repository, "get_by_email", lambda db, email: None)
+        with pytest.raises(Conflict):
+            auth_service.register(db_session, make_register())
+
+    # After the rollback the same session must still work
+    other = auth_service.register(db_session, make_register(email="other@example.com"))
+    assert other.id is not None
+    assert db_session.query(User).count() == 2
