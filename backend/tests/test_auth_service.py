@@ -2,9 +2,10 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 
 from app.core.errors import Conflict, Forbidden, Unauthorized
+from app.models import User
 from app.schemas.auth import LoginRequest, RegisterRequest
 from app.services import auth_service
-from app.models import User
+
 
 def make_register(**overrides):
     data = {"full_name": "Ayse Yilmaz", "email": "Ayse@Example.com", "password": "S3curePass!", "role": "ADOPTER"}
@@ -79,7 +80,8 @@ def test_mysql_duplicate_email_message_is_recognized():
     )
     assert auth_service._is_duplicate_email(error)
 
-    def test_session_is_usable_after_duplicate_email_conflict(db_session, monkeypatch):
+
+def test_session_is_usable_after_duplicate_email_conflict(db_session, monkeypatch):
     auth_service.register(db_session, make_register())
     with monkeypatch.context() as patch:
         patch.setattr(auth_service.user_repository, "get_by_email", lambda db, email: None)
