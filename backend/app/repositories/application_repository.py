@@ -34,6 +34,18 @@ def list_applications(
         statement = statement.where(Application.animal_id == animal_id)
     return list(db.scalars(statement).all())
 
+def pending_adopter_ids(db: Session, animal_id: int) -> set[int]:
+    """Adopters with a Pending application for the animal (plain read, no lock).
+
+    Used to lock their users rows first (K20): changing an application's status makes
+    InnoDB check the adopter foreign key and take a shared lock on that users row."""
+    statement = select(Application.adopter_id).where(
+        Application.animal_id == animal_id,
+        Application.status == ApplicationStatus.PENDING,
+    )
+    return set(db.scalars(statement).all())
+
+
 def lock_animal(db: Session, animal_id: int) -> Animal | None:
     return db.get(Animal, animal_id, with_for_update=True, populate_existing=True)
 

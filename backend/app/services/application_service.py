@@ -33,6 +33,11 @@ def _check_documents(application: Application, animal: Animal) -> None:
         raise Unprocessable("A mandatory document is missing for this application.")
 
 
+def _lock_users(db: Session, user_ids: set[int]) -> None:
+    for user_id in sorted(user_ids):
+        user_repository.get_for_update(db, user_id)
+
+
 def _set_application_status(db, application, new_status, changed_by) -> None:
     history_repository.record_application_change(
         db, application.id, application.status, new_status, changed_by
@@ -45,7 +50,13 @@ def approve(db: Session, shelter: ShelterProfile, user: User, application_id: in
     try:
         application = _get_application(db, application_id)
 
-        user_repository.get_for_update(db, application.adopter_id)
+        # K20: users first. The approval also rejects the other Pending applications of the
+        # animal, and every status change on an application makes InnoDB take a shared lock
+        # on its adopter's users row (foreign key check). So all of these adopters are locked
+        # here, in ascending id order, before the animal; otherwise two concurrent approvals
+        # for the same animal deadlock.
+        adopter_ids = application_repository.pending_adopter_ids(db, application.animal_id)
+        _lock_users(db, adopter_ids | {application.adopter_id})
         animal = application_repository.lock_animal(db, application.animal_id)
         if animal.shelter_id != shelter.id:
             raise Forbidden("You can only manage applications for your own animals.")
@@ -87,6 +98,7 @@ def reject(db: Session, shelter: ShelterProfile, user: User, application_id: int
     """FR-11: Pending -> Rejected, recorded in the status history (BR-09)."""
     try:
         application = _get_application(db, application_id)
+        _lock_users(db, {application.adopter_id})  # K20: users first (see approve)
         animal = application_repository.lock_animal(db, application.animal_id)
         if animal.shelter_id != shelter.id:
             raise Forbidden("You can only manage applications for your own animals.")

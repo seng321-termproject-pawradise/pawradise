@@ -54,3 +54,13 @@ def test_history_rows_are_recorded(db_session):
     assert (app_change.previous_status, app_change.new_status) == (ApplicationStatus.PENDING, ApplicationStatus.APPROVED)
     assert (animal_change.previous_status, animal_change.new_status) == (AnimalStatus.AVAILABLE, AnimalStatus.RESERVED)
     assert app_change.changed_by == shelter.owner_user_id
+
+def test_pending_adopter_ids_returns_adopters_of_pending_applications(db_session):
+    shelter = make_shelter(db_session)
+    animal = make_animal(db_session, shelter)
+    first = make_application(db_session, animal)
+    second = make_application(db_session, animal)
+    make_application(db_session, animal, status=ApplicationStatus.WITHDRAWN)
+    make_application(db_session, make_animal(db_session, shelter))
+
+    assert repo.pending_adopter_ids(db_session, animal.id) == {first.adopter_id, second.adopter_id}

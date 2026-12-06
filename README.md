@@ -157,16 +157,42 @@ pawradise/
 ### Prerequisites
 
 - Docker Desktop (for the full system)
-- Python 3.12 and Node.js 20 or newer (for local development)
+- Python 3.12 and Node.js 22 (for local development)
 
 ### Run the full system with Docker
 
-```bash
-cp .env.example .env    # Windows: copy .env.example .env
-docker compose up --build
-```
+1. Create your `.env` file and replace the placeholder values (passwords, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`):
 
-The API is available at http://127.0.0.1:8000 (Swagger UI: http://127.0.0.1:8000/docs). On the first start MySQL needs about 30 seconds; if the backend stops before MySQL is ready, run `docker compose up -d backend` again (DevOps adds health checks in a later PR).
+   ```bash
+   cp .env.example .env    # Windows: copy .env.example .env
+   ```
+
+2. Start everything with one command:
+
+   ```bash
+   docker compose up --build
+   ```
+
+   The services start in order: `db` (MySQL) → `backend` (FastAPI) → `frontend` (Nginx). Each one waits until the previous one passes its health check. On the very first start MySQL needs about 30 seconds to initialise.
+
+3. Open the application:
+
+   | What | URL |
+   |---|---|
+   | Web application | http://localhost |
+   | API through Nginx | http://localhost/api/health |
+   | Swagger UI (local only) | http://127.0.0.1:8000/docs |
+
+4. Log in as admin with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from your `.env`. The admin account is created automatically on startup (A-03); restarting does not create a second one.
+
+Useful commands:
+
+```bash
+docker compose ps              # status and health of the services
+docker compose logs -f backend # follow the backend logs
+docker compose down            # stop (data is kept in the mysql_data volume)
+docker compose down -v         # stop and delete all data
+```
 
 ### Local development
 

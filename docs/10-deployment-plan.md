@@ -3,7 +3,7 @@
 **Course:** SENG 321 – Software Engineering  
 **Sprint:** Sprint 2  
 **Responsible Role:** DevOps Engineer  
-**Status:** Sprint 2 – Ready for review
+**Status:** Sprint 2 baseline – approved and merged
 
 ## 1. Technology Stack
 
@@ -51,6 +51,7 @@ Required variables include:
 - `JWT_SECRET`
 - `JWT_ALGORITHM=HS256`
 - `ACCESS_TOKEN_EXPIRE_MINUTES=30`
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD` (first admin account, created by the seed step; see Section 6)
 
 JWT access tokens will expire after 30 minutes. Refresh tokens are not planned for the initial version. Expired or invalid tokens will result in `401 Unauthorized`, requiring the user to log in again.
 
