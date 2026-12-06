@@ -1,13 +1,13 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import EmailStr, Field
+from pydantic import EmailStr, Field, StringConstraints
 
 from app.models.enums import UserRole
 from app.schemas.common import CamelModel
 
 
 class RegisterRequest(CamelModel):
-    full_name: str = Field(min_length=1, max_length=120)
+    full_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
     email: EmailStr
     password: str = Field(min_length=8, max_length=72)
     role: Literal["SHELTER_OWNER", "ADOPTER"]
