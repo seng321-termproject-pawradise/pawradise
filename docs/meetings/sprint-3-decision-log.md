@@ -33,6 +33,7 @@ Deliver the first working version of Pawradise (MVP) with an automated GitHub Ac
 | K18 | Ban and unban conflicts | Banning a user who is already banned, or unbanning a user who is not banned, returns 409 Conflict (as defined in OpenAPI for `banUser` and `unbanUser`). | US-04, `banUser`, `unbanUser` |
 | K19 | Admin accounts cannot be banned | An admin cannot ban an admin account, including their own: the request returns 403 Forbidden with "Admin accounts cannot be banned." Admin accounts are created only by the seed (A-03), so banning the only admin would lock everyone out of administration. | US-04, `banUser` |
 | K20 | Common lock order | Operations that lock rows use the same order: users → animals → applications (`SELECT ... FOR UPDATE`), and lock several applications in ascending ID order. Ban: lock the user, then the adopter's Pending applications, reject them and write the history in one transaction (BR-07, BR-09). Approval (US-14): lock the adopter, then the animal, then the application, and re-check after locking: not Pending → 409, BR-08 limit reached → 422. A banned adopter has no Pending applications because the ban rejects them in the same transaction, so this case is covered by the "not Pending" 409. The same order prevents deadlocks and serializes concurrent approvals for the same adopter (BR-08). | US-04 (#95), US-14 (#98) |
+| K21 | Locking reads after locking | After the locks of K20 are taken, every re-check reads with a locking read (`SELECT ... FOR UPDATE` or `FOR SHARE`). A plain `SELECT` in MySQL can return an older snapshot inside the transaction (REPEATABLE READ), so a check could pass on stale data; this caused the BR-08 quota bug found by the QA MySQL test in US-14 (#99). Applies to every state-changing operation: approval, ban, archive, and handover. | US-14 (#99), US-04 (#100), US-08, US-09 |
 
 ## Task Assignment
 
@@ -60,4 +61,4 @@ Deliver the first working version of Pawradise (MVP) with an automated GitHub Ac
 | Topic | Decision owner | Status |
 |---|---|---|
 | Where the system runs (hosting or local demo) | DevOps Engineer | Decided (29 November 2026): local demo with `docker compose up --build`, a screen recording and README run instructions; online hosting only if time allows |
-| What the 50 % coverage includes (backend only, or backend and frontend) | QA Engineer | Open |
+| What the 50 % coverage includes (backend only, or backend and frontend) | QA Engineer | Decided (6 December 2026): the 50 % threshold applies to the backend application code and is reported in CI. In the frontend, login, role checks, and the main ownership flows are tested separately. |
