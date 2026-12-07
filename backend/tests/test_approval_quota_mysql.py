@@ -41,7 +41,13 @@ def mysql_engine():
     url = make_url(database_url)
     if url.get_backend_name() != "mysql" or url.host != "127.0.0.1" or not str(url.database).endswith("_qa14"):
         pytest.fail("Use only a dedicated local *_qa14 MySQL database.")
-    engine = create_engine(url, pool_pre_ping=True)
+    engine = create_engine(
+    url,
+    pool_pre_ping=True,
+    pool_size=20,
+    max_overflow=0,
+    pool_timeout=60,
+    )
     Base.metadata.create_all(engine)
     yield engine
     engine.dispose()
@@ -86,7 +92,7 @@ def records(mysql_engine):
             animal_with_application(AnimalStatus.RESERVED, ApplicationStatus.APPROVED),
             animal_with_application(AnimalStatus.ADOPTED, ApplicationStatus.APPROVED),
         ]
-        # ... and two Pending applications for two different Available animals.
+        # ... and 20 Pending applications for two different Available animals.
         pending = [
             animal_with_application(AnimalStatus.AVAILABLE, ApplicationStatus.PENDING),
             animal_with_application(AnimalStatus.AVAILABLE, ApplicationStatus.PENDING),
@@ -113,7 +119,7 @@ def records(mysql_engine):
         db.commit()
 
 
-@pytest.mark.parametrize("iteration", range(30))
+@pytest.mark.parametrize("iteration", range(100))
 def test_concurrent_approvals_respect_adoption_limit(mysql_engine, records, iteration):
     barrier = Barrier(2, timeout=15)
 
@@ -151,7 +157,7 @@ def same_animal_records(mysql_engine):
         owner = User(full_name="Owner", email=f"owner-{unique}@example.com", password_hash="x", role=UserRole.SHELTER_OWNER)
         adopters = [
             User(full_name=f"Adopter {n}", email=f"adopter{n}-{unique}@example.com", password_hash="x", role=UserRole.ADOPTER)
-            for n in (1, 2)
+            for n in range(20)
         ]
         db.add_all([owner, *adopters])
         db.flush()
@@ -197,10 +203,25 @@ def same_animal_records(mysql_engine):
         db.commit()
 
 
-@pytest.mark.parametrize("iteration", range(30))
-def test_concurrent_approvals_for_same_animal(mysql_engine, same_animal_records, iteration):
+@pytest.mark.parametrize("iteration", range(100))
+def test_concurrent_approvals_for_same_animal(
+    mysql_engine, same_animal_records, iteration, monkeypatch
+):
     records = same_animal_records
-    barrier = Barrier(2, timeout=15)
+    request_count = 20
+    barrier = Barrier(request_count, timeout=60)
+    lock_barrier = Barrier(request_count, timeout=60)
+
+    original_lock_users = application_service._lock_users
+
+    def synchronized_lock_users(db, user_ids):
+        # Every approval must reach the locking phase before any proceeds.
+        lock_barrier.wait()
+        return original_lock_users(db, user_ids)
+
+    monkeypatch.setattr(
+        application_service, "_lock_users", synchronized_lock_users
+    )
 
     def approve(application_id):
         with Session(mysql_engine, expire_on_commit=False) as db:
@@ -213,20 +234,65 @@ def test_concurrent_approvals_for_same_animal(mysql_engine, same_animal_records,
             except Conflict as error:
                 return error.status
 
-    with ThreadPoolExecutor(max_workers=2) as executor:
+    with ThreadPoolExecutor(max_workers=request_count) as executor:
         results = list(executor.map(approve, records["applications"]))
 
     with Session(mysql_engine) as db:
         animal = db.get(Animal, records["animal"])
-        statuses = sorted(db.get(Application, i).status.value for i in records["applications"])
-        animal_changes = db.scalars(
-            select(AnimalStatusHistory).where(AnimalStatusHistory.animal_id == records["animal"])
-        ).all()
+        applications = list(
+            db.scalars(
+                select(Application).where(
+                    Application.id.in_(records["applications"])
+                )
+            )
+        )
+        animal_changes = list(
+            db.scalars(
+                select(AnimalStatusHistory).where(
+                    AnimalStatusHistory.animal_id == records["animal"]
+                )
+            )
+        )
+        application_changes = list(
+            db.scalars(
+                select(ApplicationStatusHistory).where(
+                    ApplicationStatusHistory.application_id.in_(
+                        records["applications"]
+                    )
+                )
+            )
+        )
 
-    assert sorted(results) == [200, 409], f"results={results}"
-    assert animal.status == AnimalStatus.RESERVED
-    assert statuses == ["Approved", "Rejected"]
-    # The animal was reserved exactly once
-    assert [(c.previous_status, c.new_status) for c in animal_changes] == [
-        (AnimalStatus.AVAILABLE, AnimalStatus.RESERVED)
-    ]
+        assert sorted(results) == [200] + [409] * 19, results
+        assert animal.status == AnimalStatus.RESERVED
+        assert animal.owner_adopter_id is None
+        assert len(applications) == 20
+        assert sum(
+            app.status == ApplicationStatus.APPROVED
+            for app in applications
+        ) == 1
+        assert sum(
+            app.status == ApplicationStatus.REJECTED
+            for app in applications
+        ) == 19
+
+        assert len(animal_changes) == 1
+        change = animal_changes[0]
+        assert change.previous_status == AnimalStatus.AVAILABLE
+        assert change.new_status == AnimalStatus.RESERVED
+        assert change.changed_by == records["owner"]
+        assert change.changed_at is not None
+
+        assert len(application_changes) == 20
+        assert {
+            change.application_id for change in application_changes
+        } == set(records["applications"])
+
+        final_statuses = {
+            app.id: app.status for app in applications
+        }
+        for change in application_changes:
+            assert change.previous_status == ApplicationStatus.PENDING
+            assert change.new_status == final_statuses[change.application_id]
+            assert change.changed_by == records["owner"]
+            assert change.changed_at is not None
