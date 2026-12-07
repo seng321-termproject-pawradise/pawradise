@@ -42,11 +42,11 @@ def mysql_engine():
     if url.get_backend_name() != "mysql" or url.host != "127.0.0.1" or not str(url.database).endswith("_qa14"):
         pytest.fail("Use only a dedicated local *_qa14 MySQL database.")
     engine = create_engine(
-    url,
-    pool_pre_ping=True,
-    pool_size=20,
-    max_overflow=0,
-    pool_timeout=60,
+        url,
+        pool_pre_ping=True,
+        pool_size=20,
+        max_overflow=0,
+        pool_timeout=60,
     )
     Base.metadata.create_all(engine)
     yield engine
@@ -92,7 +92,7 @@ def records(mysql_engine):
             animal_with_application(AnimalStatus.RESERVED, ApplicationStatus.APPROVED),
             animal_with_application(AnimalStatus.ADOPTED, ApplicationStatus.APPROVED),
         ]
-        # ... and 20 Pending applications for two different Available animals.
+         # ... and two Pending applications for two different Available animals.
         pending = [
             animal_with_application(AnimalStatus.AVAILABLE, ApplicationStatus.PENDING),
             animal_with_application(AnimalStatus.AVAILABLE, ApplicationStatus.PENDING),
@@ -151,7 +151,7 @@ def test_concurrent_approvals_respect_adoption_limit(mysql_engine, records, iter
 
 @pytest.fixture
 def same_animal_records(mysql_engine):
-    """One Available animal with two Pending applications from two different adopters."""
+        """One Available animal with 20 Pending applications from different adopters."""
     unique = uuid4().hex[:8]
     with Session(mysql_engine, expire_on_commit=False) as db:
         owner = User(full_name="Owner", email=f"owner-{unique}@example.com", password_hash="x", role=UserRole.SHELTER_OWNER)
@@ -296,3 +296,4 @@ def test_concurrent_approvals_for_same_animal(
             assert change.new_status == final_statuses[change.application_id]
             assert change.changed_by == records["owner"]
             assert change.changed_at is not None
+            
