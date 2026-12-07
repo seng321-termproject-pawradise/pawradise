@@ -2,64 +2,19 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.animal import Animal, AnimalImage
 from app.models.enums import AnimalStatus, ShelterStatus, UserRole
-from app.models.shelter_profile import ShelterProfile
 from app.models.status_history import AnimalStatusHistory
-from app.models.user import User
-
-
-def _seed_shelter_and_animal(
-    db: Session,
-    *,
-    email: str = "owner@example.com",
-    animal_status: AnimalStatus = AnimalStatus.AVAILABLE,
-) -> tuple[User, ShelterProfile, Animal]:
-    owner = User(
-        full_name="Shelter Owner",
-        email=email,
-        password_hash="hashed",
-        role=UserRole.SHELTER_OWNER,
-        banned=False,
-    )
-    db.add(owner)
-    db.flush()
-
-    shelter = ShelterProfile(
-        owner_user_id=owner.id,
-        name="Happy Paws",
-        address="123 Main St",
-        contact_email="shelter@example.com",
-        phone="555-0100",
-        status=ShelterStatus.APPROVED,
-    )
-    db.add(shelter)
-    db.flush()
-
-    animal = Animal(
-        shelter_id=shelter.id,
-        name="Pamuk",
-        species="Dog",
-        breed="Golden Retriever",
-        age_years=2,
-        gender="Female",
-        description="Friendly.",
-        status=animal_status,
-    )
-    db.add(animal)
-    db.flush()
-    db.add(AnimalImage(animal_id=animal.id, url="https://images.example.com/pamuk.jpg"))
-    db.commit()
-    db.refresh(animal)
-    return owner, shelter, animal
+from tests.factories import auth_header, make_animal, make_shelter, make_user
 
 
 def test_update_animal_patch_success_no_history(client: TestClient, db_session: Session) -> None:
-    owner, _, animal = _seed_shelter_and_animal(db_session)
+    owner = make_user(db_session, email="owner1@example.com", role=UserRole.SHELTER_OWNER)
+    shelter = make_shelter(db_session, owner=owner, status=ShelterStatus.APPROVED)
+    animal = make_animal(db_session, shelter=shelter, status=AnimalStatus.AVAILABLE)
 
     response = client.patch(
         f"/api/animals/{animal.id}",
-        headers={"X-User-Id": str(owner.id)},
+        headers=auth_header(owner),
         json={"description": "Friendly and vaccinated.", "ageYears": 3},
     )
 
@@ -75,12 +30,16 @@ def test_update_animal_patch_success_no_history(client: TestClient, db_session: 
 
 
 def test_update_animal_other_shelter_returns_403(client: TestClient, db_session: Session) -> None:
-    _, _, animal = _seed_shelter_and_animal(db_session, email="owner1@example.com")
-    other_owner, _, _ = _seed_shelter_and_animal(db_session, email="owner2@example.com")
+    owner1 = make_user(db_session, email="owner1b@example.com", role=UserRole.SHELTER_OWNER)
+    shelter1 = make_shelter(db_session, owner=owner1, status=ShelterStatus.APPROVED)
+    animal = make_animal(db_session, shelter=shelter1, status=AnimalStatus.AVAILABLE)
+
+    owner2 = make_user(db_session, email="owner2b@example.com", role=UserRole.SHELTER_OWNER)
+    make_shelter(db_session, owner=owner2, status=ShelterStatus.APPROVED)
 
     response = client.patch(
         f"/api/animals/{animal.id}",
-        headers={"X-User-Id": str(other_owner.id)},
+        headers=auth_header(owner2),
         json={"name": "Hacked"},
     )
 
@@ -88,11 +47,13 @@ def test_update_animal_other_shelter_returns_403(client: TestClient, db_session:
 
 
 def test_archive_animal_by_owner_success(client: TestClient, db_session: Session) -> None:
-    owner, _, animal = _seed_shelter_and_animal(db_session)
+    owner = make_user(db_session, email="owner3@example.com", role=UserRole.SHELTER_OWNER)
+    shelter = make_shelter(db_session, owner=owner, status=ShelterStatus.APPROVED)
+    animal = make_animal(db_session, shelter=shelter, status=AnimalStatus.AVAILABLE)
 
     response = client.post(
         f"/api/animals/{animal.id}/archive",
-        headers={"X-User-Id": str(owner.id)},
+        headers=auth_header(owner),
     )
 
     assert response.status_code == 200
@@ -108,21 +69,14 @@ def test_archive_animal_by_owner_success(client: TestClient, db_session: Session
 
 
 def test_archive_animal_by_admin_success(client: TestClient, db_session: Session) -> None:
-    _, _, animal = _seed_shelter_and_animal(db_session)
-    admin = User(
-        full_name="Admin User",
-        email="admin@example.com",
-        password_hash="hashed",
-        role=UserRole.ADMIN,
-        banned=False,
-    )
-    db_session.add(admin)
-    db_session.commit()
-    db_session.refresh(admin)
+    owner = make_user(db_session, email="owner4@example.com", role=UserRole.SHELTER_OWNER)
+    shelter = make_shelter(db_session, owner=owner, status=ShelterStatus.APPROVED)
+    animal = make_animal(db_session, shelter=shelter, status=AnimalStatus.AVAILABLE)
+    admin = make_user(db_session, email="admin@example.com", role=UserRole.ADMIN)
 
     response = client.post(
         f"/api/animals/{animal.id}/archive",
-        headers={"X-User-Id": str(admin.id)},
+        headers=auth_header(admin),
     )
 
     assert response.status_code == 200
@@ -130,13 +84,13 @@ def test_archive_animal_by_admin_success(client: TestClient, db_session: Session
 
 
 def test_archive_reserved_animal_returns_409(client: TestClient, db_session: Session) -> None:
-    owner, _, animal = _seed_shelter_and_animal(
-        db_session, animal_status=AnimalStatus.RESERVED
-    )
+    owner = make_user(db_session, email="owner5@example.com", role=UserRole.SHELTER_OWNER)
+    shelter = make_shelter(db_session, owner=owner, status=ShelterStatus.APPROVED)
+    animal = make_animal(db_session, shelter=shelter, status=AnimalStatus.RESERVED)
 
     response = client.post(
         f"/api/animals/{animal.id}/archive",
-        headers={"X-User-Id": str(owner.id)},
+        headers=auth_header(owner),
     )
 
     assert response.status_code == 409

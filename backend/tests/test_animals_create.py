@@ -3,47 +3,17 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.enums import AnimalStatus, ShelterStatus, UserRole
-from app.models.shelter_profile import ShelterProfile
 from app.models.status_history import AnimalStatusHistory
-from app.models.user import User
-
-
-def _create_user(db: Session, *, email: str, role: UserRole) -> User:
-    user = User(
-        full_name="Test User",
-        email=email,
-        password_hash="hashed",
-        role=role,
-        banned=False,
-    )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return user
-
-
-def _create_shelter(db: Session, *, owner_user_id: int, status: ShelterStatus) -> ShelterProfile:
-    shelter = ShelterProfile(
-        owner_user_id=owner_user_id,
-        name="Happy Paws Shelter",
-        address="123 Main St",
-        contact_email="shelter@example.com",
-        phone="555-0100",
-        status=status,
-    )
-    db.add(shelter)
-    db.commit()
-    db.refresh(shelter)
-    return shelter
+from tests.factories import auth_header, make_shelter, make_user
 
 
 def test_create_animal_success(client: TestClient, db_session: Session) -> None:
-    owner = _create_user(db_session, email="owner@example.com", role=UserRole.SHELTER_OWNER)
-    shelter = _create_shelter(db_session, owner_user_id=owner.id, status=ShelterStatus.APPROVED)
+    owner = make_user(db_session, email="owner@example.com", role=UserRole.SHELTER_OWNER)
+    shelter = make_shelter(db_session, owner=owner, status=ShelterStatus.APPROVED)
 
     response = client.post(
         "/api/animals",
-        headers={"X-User-Id": str(owner.id)},
+        headers=auth_header(owner),
         json={
             "name": "Pamuk",
             "species": "Dog",
@@ -73,12 +43,12 @@ def test_create_animal_success(client: TestClient, db_session: Session) -> None:
 
 
 def test_create_animal_invalid_url_returns_400(client: TestClient, db_session: Session) -> None:
-    owner = _create_user(db_session, email="owner2@example.com", role=UserRole.SHELTER_OWNER)
-    _create_shelter(db_session, owner_user_id=owner.id, status=ShelterStatus.APPROVED)
+    owner = make_user(db_session, email="owner2@example.com", role=UserRole.SHELTER_OWNER)
+    make_shelter(db_session, owner=owner, status=ShelterStatus.APPROVED)
 
     response = client.post(
         "/api/animals",
-        headers={"X-User-Id": str(owner.id)},
+        headers=auth_header(owner),
         json={
             "name": "Pamuk",
             "species": "Dog",
@@ -93,12 +63,12 @@ def test_create_animal_invalid_url_returns_400(client: TestClient, db_session: S
 def test_create_animal_unapproved_shelter_returns_403(
     client: TestClient, db_session: Session
 ) -> None:
-    owner = _create_user(db_session, email="pending@example.com", role=UserRole.SHELTER_OWNER)
-    _create_shelter(db_session, owner_user_id=owner.id, status=ShelterStatus.PENDING)
+    owner = make_user(db_session, email="pending@example.com", role=UserRole.SHELTER_OWNER)
+    make_shelter(db_session, owner=owner, status=ShelterStatus.PENDING)
 
     response = client.post(
         "/api/animals",
-        headers={"X-User-Id": str(owner.id)},
+        headers=auth_header(owner),
         json={
             "name": "Pamuk",
             "species": "Dog",
@@ -111,11 +81,11 @@ def test_create_animal_unapproved_shelter_returns_403(
 
 
 def test_create_animal_adopter_role_returns_403(client: TestClient, db_session: Session) -> None:
-    adopter = _create_user(db_session, email="adopter@example.com", role=UserRole.ADOPTER)
+    adopter = make_user(db_session, email="adopter@example.com", role=UserRole.ADOPTER)
 
     response = client.post(
         "/api/animals",
-        headers={"X-User-Id": str(adopter.id)},
+        headers=auth_header(adopter),
         json={
             "name": "Pamuk",
             "species": "Dog",
