@@ -10,6 +10,13 @@ ALREADY_EXISTS = "A shelter profile already exists for this account."
 NO_PROFILE = "You have not created a shelter profile yet."
 
 
+def _is_duplicate_owner(error: IntegrityError) -> bool:
+    """True if the error comes from the unique constraint on shelter_profiles.owner_user_id.
+    SQLite names it "shelter_profiles.owner_user_id"; MySQL names the key "owner_user_id"."""
+    message = str(error.orig)
+    return "shelter_profiles.owner_user_id" in message or "key 'owner_user_id'" in message
+
+
 def create_profile(db: Session, owner: User, data: ShelterCreate) -> ShelterProfile:
     """US-02 (FR-03): one profile per Shelter Owner; a Rejected shelter cannot apply again (K3)."""
     if repository.get_by_owner(db, owner.id) is not None:
@@ -17,10 +24,13 @@ def create_profile(db: Session, owner: User, data: ShelterCreate) -> ShelterProf
     try:
         shelter = repository.create(db, owner.id, data.model_dump())
         db.commit()
-    except IntegrityError:
-        # Two requests at the same time: the unique owner_user_id column lets only one through.
+    except IntegrityError as error:
         db.rollback()
-        raise Conflict(ALREADY_EXISTS) from None
+        # Two requests at the same time: the unique owner_user_id column lets only one through.
+        # Any other constraint violation is a real error and is raised as it is.
+        if _is_duplicate_owner(error):
+            raise Conflict(ALREADY_EXISTS) from None
+        raise
     db.refresh(shelter)
     return shelter
 
