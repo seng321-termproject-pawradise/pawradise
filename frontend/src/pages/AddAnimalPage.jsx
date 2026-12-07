@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import api from '../api/client'
+import { apiRequest } from '../api/client'
 
 export default function AddAnimalPage() {
   const navigate = useNavigate()
@@ -37,22 +37,21 @@ export default function AddAnimalPage() {
 
     setSubmitting(true)
     try {
-      await api.post('/animals', {
-        name: form.name.trim(),
-        species: form.species.trim(),
-        breed: form.breed.trim() || 'Mixed',
-        ageYears: Number(form.ageYears),
-        gender: form.gender,
-        description: form.description.trim() || null,
-        imageUrls,
+      await apiRequest('/animals', {
+        method: 'POST',
+        body: {
+          name: form.name.trim(),
+          species: form.species.trim(),
+          breed: form.breed.trim() || 'Mixed',
+          ageYears: Number(form.ageYears),
+          gender: form.gender,
+          description: form.description.trim() || null,
+          imageUrls,
+        },
       })
       navigate('/shelter/animals')
     } catch (err) {
-      const msg =
-        err?.response?.data?.detail?.message ||
-        err?.response?.data?.message ||
-        'Failed to create animal listing.'
-      setError(msg)
+      setError(err?.message || 'Failed to create animal listing.')
     } finally {
       setSubmitting(false)
     }
