@@ -2,7 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.application import Application
-from app.models.enums import ApplicationStatus
+from app.models.enums import ApplicationStatus, UserRole
 from app.models.user import User
 
 
@@ -29,4 +29,10 @@ def lock_pending_applications(
         .with_for_update()
         .execution_options(populate_existing=True)
     )
+    return list(db.scalars(statement).all())
+
+def list_users(db: Session, role: UserRole | None = None) -> list[User]:
+    statement = select(User).order_by(User.id)
+    if role is not None:
+        statement = statement.where(User.role == role)
     return list(db.scalars(statement).all())
