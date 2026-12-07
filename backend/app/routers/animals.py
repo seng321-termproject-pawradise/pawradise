@@ -1,38 +1,24 @@
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.deps import require_approved_shelter, require_role
+from app.models.enums import UserRole
+from app.models.shelter_profile import ShelterProfile
 from app.models.user import User
-from app.schemas.animal import AnimalResponse, NewAnimal
+from app.schemas.animal import AnimalOut, NewAnimal
 from app.services.animal_service import AnimalService
 
 router = APIRouter(prefix="/api/animals", tags=["Animals"])
 
 
-def get_current_user(
-    x_user_id: int | None = Header(default=None, alias="X-User-Id"),
-    db: Session = Depends(get_db),
-) -> User:
-    """Temporary auth dependency until US-01 (#79) is merged into develop."""
-    if x_user_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"status": 401, "error": "Unauthorized", "message": "Authentication required."},
-        )
-    user = db.get(User, x_user_id)
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"status": 401, "error": "Unauthorized", "message": "Invalid user credentials."},
-        )
-    return user
-
-
-@router.post("", response_model=AnimalResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=AnimalOut, status_code=status.HTTP_201_CREATED)
 def create_animal(
     payload: NewAnimal,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role(UserRole.SHELTER_OWNER)),
+    shelter: ShelterProfile = Depends(require_approved_shelter),
     db: Session = Depends(get_db),
-) -> AnimalResponse:
-    service = AnimalService(db)
-    return service.create_animal(current_user=current_user, payload=payload)
+) -> AnimalOut:
+    return AnimalService(db).create_animal(
+        current_user=current_user, shelter=shelter, payload=payload
+    )
