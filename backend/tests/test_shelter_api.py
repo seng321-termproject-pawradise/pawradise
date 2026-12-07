@@ -142,11 +142,20 @@ def test_get_without_token_returns_401(client):
     assert_error(client.get(ME), 401)
 
 
-def test_get_as_adopter_returns_403(client, db_session):
-    adopter = make_user(db_session)
+@pytest.mark.parametrize("role", [UserRole.ADOPTER, UserRole.ADMIN])
+def test_get_with_other_role_returns_403(client, db_session, role):
+    user = make_user(db_session, role=role)
     db_session.commit()
 
-    assert_error(client.get(ME, headers=auth_header(adopter)), 403)
+    assert_error(client.get(ME, headers=auth_header(user)), 403)
+
+
+def test_get_as_banned_owner_returns_403(client, db_session):
+    user = make_user(db_session, role=UserRole.SHELTER_OWNER, banned=True)
+    make_shelter(db_session, owner=user)
+    db_session.commit()
+
+    assert_error(client.get(ME, headers=auth_header(user)), 403)
 
 
 # ---------- US-06: PATCH /api/shelters/me ----------
@@ -201,15 +210,32 @@ def test_invalid_update_returns_400(client, db_session, owner, change):
     assert_error(client.patch(ME, json=change, headers=auth_header(owner)), 400)
 
 
-def test_optional_field_can_be_cleared(client, db_session, owner):
+@pytest.mark.parametrize(
+    "field, column", [("description", "description"), ("operatingHours", "operating_hours")]
+)
+def test_optional_field_can_be_cleared(client, db_session, owner, field, column):
+    # description and operatingHours are nullable in the OpenAPI contract.
     shelter = make_shelter(db_session, owner=owner)
-    shelter.description = "Old text"
+    setattr(shelter, column, "Old text")
     db_session.commit()
 
-    response = client.patch(ME, json={"description": None}, headers=auth_header(owner))
+    response = client.patch(ME, json={field: None}, headers=auth_header(owner))
 
     assert response.status_code == 200
-    assert response.json()["description"] is None
+    assert response.json()[field] is None
+
+
+def test_update_does_not_change_another_owners_profile(client, db_session, owner):
+    make_shelter(db_session, owner=owner)
+    other = make_shelter(db_session)
+    other_name = other.name
+    db_session.commit()
+
+    response = client.patch(ME, json={"name": "New name"}, headers=auth_header(owner))
+
+    assert response.status_code == 200
+    db_session.refresh(other)
+    assert other.name == other_name
 
 
 def test_update_without_profile_returns_404(client, owner):
@@ -220,8 +246,20 @@ def test_update_without_token_returns_401(client):
     assert_error(client.patch(ME, json={"name": "New"}), 401)
 
 
-def test_update_as_adopter_returns_403(client, db_session):
-    adopter = make_user(db_session)
+@pytest.mark.parametrize("role", [UserRole.ADOPTER, UserRole.ADMIN])
+def test_update_with_other_role_returns_403(client, db_session, role):
+    user = make_user(db_session, role=role)
     db_session.commit()
 
-    assert_error(client.patch(ME, json={"name": "New"}, headers=auth_header(adopter)), 403)
+    assert_error(client.patch(ME, json={"name": "New"}, headers=auth_header(user)), 403)
+
+
+def test_update_as_banned_owner_returns_403(client, db_session):
+    user = make_user(db_session, role=UserRole.SHELTER_OWNER, banned=True)
+    shelter = make_shelter(db_session, owner=user)
+    old_name = shelter.name
+    db_session.commit()
+
+    assert_error(client.patch(ME, json={"name": "New"}, headers=auth_header(user)), 403)
+    db_session.refresh(shelter)
+    assert shelter.name == old_name

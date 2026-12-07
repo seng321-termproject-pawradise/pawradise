@@ -1476,15 +1476,19 @@ components:
           example: '+90 312 555 0101'
         description:
           type: string
+          nullable: true
           example: A local animal shelter.
         operatingHours:
           type: string
+          nullable: true
           description: Shelter operating hours.
           example: Mon-Fri 09:00-17:00; Sat 10:00-14:00; Sun closed
           
     ShelterProfileUpdate:
       type: object
-      description: All fields are optional. Registration status cannot be changed through this schema.
+      description: >
+        All fields are optional. Registration status cannot be changed through this schema.
+        description and operatingHours can be cleared with null; the required fields cannot.
       properties:
         name:
           type: string
@@ -1497,8 +1501,10 @@ components:
           type: string
         description:
           type: string
+          nullable: true
         operatingHours:
           type: string
+          nullable: true
           description: Shelter operating hours.
           example: Mon-Fri 09:00-17:00; Sat 10:00-14:00; Sun closed
 

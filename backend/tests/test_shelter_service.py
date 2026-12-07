@@ -1,4 +1,7 @@
-"""Service-level tests for US-02: concurrent registration requests (IntegrityError → 409)."""
+"""Service-level tests for US-02: the duplicate-owner constraint path (IntegrityError → 409).
+
+These tests simulate a concurrent second request with monkeypatch; they do not run two
+real transactions against MySQL."""
 
 import pytest
 from sqlalchemy.exc import IntegrityError
