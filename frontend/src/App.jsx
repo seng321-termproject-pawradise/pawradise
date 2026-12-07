@@ -7,6 +7,8 @@ import Placeholder from './pages/Placeholder'
 import ApplicationDetail from './pages/applications/ApplicationDetail'
 import MyApplications from './pages/applications/MyApplications'
 import ShelterProfile from './pages/shelter/ShelterProfile'
+import ShelterRequestReview from './pages/admin/ShelterRequestReview'
+import ShelterRequests from './pages/admin/ShelterRequests'
 
 // Temporary until login is implemented (US-01): set in the browser console with
 // localStorage.setItem('pawradise_role', 'ADMIN') and reload.
@@ -41,8 +43,8 @@ export default function App() {
 
         {/* Admin */}
         <Route path="/admin/users" element={page('16 – User Management')} />
-        <Route path="/admin/shelter-requests" element={page('17 – Shelter Registration Requests')} />
-        <Route path="/admin/shelter-requests/:shelterId" element={page('18 – Shelter Registration Review')} />
+        <Route path="/admin/shelter-requests" element={<ShelterRequests />} />
+        <Route path="/admin/shelter-requests/:shelterId" element={<ShelterRequestReview />} />
       </Route>
 
       <Route path="/error/:code" element={<ErrorPage />} />

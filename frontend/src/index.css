@@ -66,6 +66,7 @@ body {
   flex: 1;
   padding: 40px;
 }
+
 /* Screens 6 and 7 – My Applications and Application Detail (US-13) */
 .page-title {
   margin: 0 0 4px;
@@ -320,4 +321,33 @@ body {
 
 .fact-row {
   display: contents;
+}
+
+/* Screens 17 and 18 – Shelter Registration Requests and Review (US-03) */
+.page-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.filter select {
+  min-width: 200px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+}
+
+.fact-label {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.form-actions.start {
+  justify-content: flex-start;
+  margin-top: 24px;
 }
