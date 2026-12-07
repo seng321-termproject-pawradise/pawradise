@@ -151,7 +151,7 @@ def test_concurrent_approvals_respect_adoption_limit(mysql_engine, records, iter
 
 @pytest.fixture
 def same_animal_records(mysql_engine):
-        """One Available animal with 20 Pending applications from different adopters."""
+    """One Available animal with 20 Pending applications from different adopters."""
     unique = uuid4().hex[:8]
     with Session(mysql_engine, expire_on_commit=False) as db:
         owner = User(full_name="Owner", email=f"owner-{unique}@example.com", password_hash="x", role=UserRole.SHELTER_OWNER)
@@ -296,4 +296,3 @@ def test_concurrent_approvals_for_same_animal(
             assert change.new_status == final_statuses[change.application_id]
             assert change.changed_by == records["owner"]
             assert change.changed_at is not None
-            
