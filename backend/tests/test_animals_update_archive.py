@@ -8,7 +8,7 @@ from tests.factories import auth_header, make_animal, make_shelter, make_user
 
 
 def test_update_animal_patch_success_no_history(client: TestClient, db_session: Session) -> None:
-    owner = make_user(db_session, email="owner1@example.com", role=UserRole.SHELTER_OWNER)
+    owner = make_user(db_session, role=UserRole.SHELTER_OWNER)
     shelter = make_shelter(db_session, owner=owner, status=ShelterStatus.APPROVED)
     animal = make_animal(db_session, shelter=shelter, status=AnimalStatus.AVAILABLE)
 
@@ -30,11 +30,11 @@ def test_update_animal_patch_success_no_history(client: TestClient, db_session: 
 
 
 def test_update_animal_other_shelter_returns_403(client: TestClient, db_session: Session) -> None:
-    owner1 = make_user(db_session, email="owner1b@example.com", role=UserRole.SHELTER_OWNER)
+    owner1 = make_user(db_session, role=UserRole.SHELTER_OWNER)
     shelter1 = make_shelter(db_session, owner=owner1, status=ShelterStatus.APPROVED)
     animal = make_animal(db_session, shelter=shelter1, status=AnimalStatus.AVAILABLE)
 
-    owner2 = make_user(db_session, email="owner2b@example.com", role=UserRole.SHELTER_OWNER)
+    owner2 = make_user(db_session, role=UserRole.SHELTER_OWNER)
     make_shelter(db_session, owner=owner2, status=ShelterStatus.APPROVED)
 
     response = client.patch(
@@ -47,7 +47,7 @@ def test_update_animal_other_shelter_returns_403(client: TestClient, db_session:
 
 
 def test_archive_animal_by_owner_success(client: TestClient, db_session: Session) -> None:
-    owner = make_user(db_session, email="owner3@example.com", role=UserRole.SHELTER_OWNER)
+    owner = make_user(db_session, role=UserRole.SHELTER_OWNER)
     shelter = make_shelter(db_session, owner=owner, status=ShelterStatus.APPROVED)
     animal = make_animal(db_session, shelter=shelter, status=AnimalStatus.AVAILABLE)
 
@@ -69,10 +69,10 @@ def test_archive_animal_by_owner_success(client: TestClient, db_session: Session
 
 
 def test_archive_animal_by_admin_success(client: TestClient, db_session: Session) -> None:
-    owner = make_user(db_session, email="owner4@example.com", role=UserRole.SHELTER_OWNER)
+    owner = make_user(db_session, role=UserRole.SHELTER_OWNER)
     shelter = make_shelter(db_session, owner=owner, status=ShelterStatus.APPROVED)
     animal = make_animal(db_session, shelter=shelter, status=AnimalStatus.AVAILABLE)
-    admin = make_user(db_session, email="admin@example.com", role=UserRole.ADMIN)
+    admin = make_user(db_session, role=UserRole.ADMIN)
 
     response = client.post(
         f"/api/animals/{animal.id}/archive",
@@ -84,7 +84,7 @@ def test_archive_animal_by_admin_success(client: TestClient, db_session: Session
 
 
 def test_archive_reserved_animal_returns_409(client: TestClient, db_session: Session) -> None:
-    owner = make_user(db_session, email="owner5@example.com", role=UserRole.SHELTER_OWNER)
+    owner = make_user(db_session, role=UserRole.SHELTER_OWNER)
     shelter = make_shelter(db_session, owner=owner, status=ShelterStatus.APPROVED)
     animal = make_animal(db_session, shelter=shelter, status=AnimalStatus.RESERVED)
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 
-import api from '../api/client'
+import { apiRequest } from '../api/client'
 
 export default function EditAnimalPage() {
   const { animalId } = useParams()
@@ -35,14 +35,10 @@ export default function EditAnimalPage() {
 
     setSubmitting(true)
     try {
-      await api.patch(`/animals/${animalId}`, payload)
+      await apiRequest(`/animals/${animalId}`, { method: 'PATCH', body: payload })
       navigate('/shelter/animals')
     } catch (err) {
-      setError(
-        err?.response?.data?.detail?.message ||
-          err?.response?.data?.message ||
-          'Failed to update animal listing.'
-      )
+      setError(err?.message || 'Failed to update animal listing.')
     } finally {
       setSubmitting(false)
     }
@@ -52,14 +48,10 @@ export default function EditAnimalPage() {
     setError('')
     setSubmitting(true)
     try {
-      await api.post(`/animals/${animalId}/archive`)
+      await apiRequest(`/animals/${animalId}/archive`, { method: 'POST' })
       navigate('/shelter/animals')
     } catch (err) {
-      setError(
-        err?.response?.data?.detail?.message ||
-          err?.response?.data?.message ||
-          'Failed to archive animal listing.'
-      )
+      setError(err?.message || 'Failed to archive animal listing.')
     } finally {
       setSubmitting(false)
     }
