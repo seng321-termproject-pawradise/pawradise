@@ -1,5 +1,4 @@
 from concurrent.futures import ThreadPoolExecutor
-from importlib.util import find_spec
 from threading import Event
 
 import pytest
@@ -17,7 +16,7 @@ from app.models.status_history import (
 )
 from app.models.user import User
 from app.repositories import admin_user_repository, user_repository
-from app.services import admin_user_service
+from app.services import admin_user_service, application_service
 from tests.test_admin_user_mysql import mysql_engine as mysql_engine  # noqa: PLC0414
 from tests.test_admin_user_mysql import mysql_records as mysql_records  # noqa: PLC0414
 
@@ -46,17 +45,11 @@ def race_records(mysql_engine, mysql_records):
             db.commit()
 
 
-@pytest.mark.skipif(
-    find_spec("app.services.application_service") is None,
-    reason="The integration test requires the US-14 approval service from #99.",
-)
 @pytest.mark.parametrize("iteration", range(20))
 @pytest.mark.parametrize("first", ["ban", "approve"])
 def test_ban_approval_order(
     mysql_engine, race_records, monkeypatch, first, iteration
 ):
-    from app.services import application_service
-
     ids = race_records
     first_has_lock = Event()
     second_attempting_lock = Event()

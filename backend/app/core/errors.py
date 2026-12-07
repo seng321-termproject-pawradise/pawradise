@@ -9,7 +9,7 @@ ERROR_CODES = {
     403: "FORBIDDEN",
     404: "NOT_FOUND",
     409: "CONFLICT",
-    422: "UNPROCESSABLE_ENTITY",
+    422: "UNPROCESSABLE_CONTENT",
 }
 
 
@@ -42,6 +42,10 @@ class NotFound(AppError):
 class Conflict(AppError):
     def __init__(self, message: str):
         super().__init__(409, message)
+
+class Unprocessable(AppError):
+    def __init__(self, message: str):
+        super().__init__(422, message)        
 
 
 def error_body(status: int, message: str) -> dict:
