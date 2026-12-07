@@ -8,7 +8,7 @@ from tests.factories import auth_header, make_shelter, make_user
 
 
 def test_create_animal_success(client: TestClient, db_session: Session) -> None:
-    owner = make_user(db_session, email="owner@example.com", role=UserRole.SHELTER_OWNER)
+    owner = make_user(db_session, role=UserRole.SHELTER_OWNER)
     shelter = make_shelter(db_session, owner=owner, status=ShelterStatus.APPROVED)
 
     response = client.post(
@@ -43,7 +43,7 @@ def test_create_animal_success(client: TestClient, db_session: Session) -> None:
 
 
 def test_create_animal_invalid_url_returns_400(client: TestClient, db_session: Session) -> None:
-    owner = make_user(db_session, email="owner2@example.com", role=UserRole.SHELTER_OWNER)
+    owner = make_user(db_session, role=UserRole.SHELTER_OWNER)
     make_shelter(db_session, owner=owner, status=ShelterStatus.APPROVED)
 
     response = client.post(
@@ -63,7 +63,7 @@ def test_create_animal_invalid_url_returns_400(client: TestClient, db_session: S
 def test_create_animal_unapproved_shelter_returns_403(
     client: TestClient, db_session: Session
 ) -> None:
-    owner = make_user(db_session, email="pending@example.com", role=UserRole.SHELTER_OWNER)
+    owner = make_user(db_session, role=UserRole.SHELTER_OWNER)
     make_shelter(db_session, owner=owner, status=ShelterStatus.PENDING)
 
     response = client.post(
@@ -81,7 +81,7 @@ def test_create_animal_unapproved_shelter_returns_403(
 
 
 def test_create_animal_adopter_role_returns_403(client: TestClient, db_session: Session) -> None:
-    adopter = make_user(db_session, email="adopter@example.com", role=UserRole.ADOPTER)
+    adopter = make_user(db_session, role=UserRole.ADOPTER)
 
     response = client.post(
         "/api/animals",
