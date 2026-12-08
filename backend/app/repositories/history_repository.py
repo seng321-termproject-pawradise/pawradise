@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import AnimalStatusHistory, ApplicationStatusHistory
@@ -38,3 +39,13 @@ def record_animal_change(
             changed_by=changed_by,
         )
     )
+
+
+def list_application_history(db: Session, application_id: int) -> list[ApplicationStatusHistory]:
+    """Oldest first, so the history reads in the order the changes happened."""
+    statement = (
+        select(ApplicationStatusHistory)
+        .where(ApplicationStatusHistory.application_id == application_id)
+        .order_by(ApplicationStatusHistory.changed_at, ApplicationStatusHistory.id)
+    )
+    return list(db.scalars(statement).all())
