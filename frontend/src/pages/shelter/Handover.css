@@ -70,33 +70,6 @@
   color: var(--text-secondary);
 }
 
-.handover-badge {
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.handover-badge-available {
-  color: #2f6848;
-  background: #e8f2eb;
-}
-
-.handover-badge-reserved {
-  color: #1d4ed8;
-  background: #eaf1fd;
-}
-
-.handover-badge-adopted {
-  color: #1f5135;
-  background: #dcebe0;
-}
-
-.handover-badge-archived {
-  color: #667085;
-  background: #f0f1f2;
-}
-
 .handover-info,
 .handover-success {
   margin-bottom: 24px;

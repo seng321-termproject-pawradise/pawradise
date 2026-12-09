@@ -2,14 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { getAnimalSafe, getApprovedApplication, recordHandover } from '../../api/handover'
+import AnimalStatusBadge from '../../components/AnimalStatusBadge'
 import ErrorBanner from '../../components/errors/ErrorBanner'
 import ErrorState from '../../components/errors/ErrorState'
 import './Handover.css'
-
-function StatusBadge({ status }) {
-  if (!status) return null
-  return <span className={`handover-badge handover-badge-${status.toLowerCase()}`}>{status}</span>
-}
 
 // Screen 15 – Handover (US-09, FR-12, BR-04)
 export default function Handover() {
@@ -98,7 +94,7 @@ export default function Handover() {
           <strong>{name}</strong>
           {animal?.species && <span className="handover-muted">{animal.species}</span>}
         </div>
-        <StatusBadge status={animal?.status} />
+        <AnimalStatusBadge status={animal?.status} />
       </div>
 
       <div className="handover-card">
