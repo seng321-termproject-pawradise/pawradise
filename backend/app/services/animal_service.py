@@ -1,13 +1,17 @@
 from sqlalchemy.orm import Session
 
+from app.core.errors import Conflict, Forbidden, NotFound
+from app.models.enums import AnimalStatus, ShelterStatus, UserRole
 from app.models.shelter_profile import ShelterProfile
 from app.models.user import User
+from app.repositories import application_repository, shelter_repository
 from app.repositories.animal_repository import AnimalRepository
-from app.schemas.animal import AnimalOut, NewAnimal
+from app.schemas.animal import AnimalOut, AnimalUpdate, NewAnimal
 
 
 class AnimalService:
     def __init__(self, db: Session) -> None:
+        self.db = db
         self.repo = AnimalRepository(db)
 
     def create_animal(
@@ -25,3 +29,48 @@ class AnimalService:
             image_urls=payload.image_urls,
         )
         return AnimalOut.model_validate(animal)
+
+    def update_animal(
+        self,
+        current_user: User,
+        shelter: ShelterProfile,
+        animal_id: int,
+        payload: AnimalUpdate,
+    ) -> AnimalOut:
+        animal = self.repo.get_animal_by_id(animal_id)
+        if animal is None:
+            raise NotFound("Animal not found.")
+        if animal.shelter_id != shelter.id:
+            raise Forbidden("You do not own this animal listing.")
+
+        updated = self.repo.update_animal(
+            animal,
+            name=payload.name,
+            species=payload.species,
+            breed=payload.breed,
+            age_years=payload.age_years,
+            gender=payload.gender,
+            description=payload.description,
+            image_urls=payload.image_urls,
+        )
+        return AnimalOut.model_validate(updated)
+
+    def archive_animal(self, current_user: User, animal_id: int) -> AnimalOut:
+        animal = application_repository.lock_animal(self.db, animal_id)
+        if animal is None:
+            raise NotFound("Animal not found.")
+
+        if current_user.role == UserRole.SHELTER_OWNER:
+            shelter = shelter_repository.get_by_owner(self.db, current_user.id)
+            if shelter is None or shelter.status != ShelterStatus.APPROVED:
+                raise Forbidden("Shelter profile must be Approved before archiving listings (K2).")
+            if animal.shelter_id != shelter.id:
+                raise Forbidden("You do not own this animal listing.")
+        elif current_user.role != UserRole.ADMIN:
+            raise Forbidden("Only the owning Shelter Owner or an Admin can archive listings.")
+
+        if animal.status != AnimalStatus.AVAILABLE:
+            raise Conflict("Only Available animal listings can be archived.")
+
+        archived = self.repo.archive_animal(animal, changed_by_user_id=current_user.id)
+        return AnimalOut.model_validate(archived)

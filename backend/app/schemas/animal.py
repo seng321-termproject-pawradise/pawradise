@@ -31,6 +31,25 @@ class NewAnimal(CamelModel):
         return [validate_http_url(u) for u in urls]
 
 
+class AnimalUpdate(CamelModel):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    species: str | None = Field(default=None, min_length=1, max_length=50)
+    breed: str | None = Field(default=None, max_length=100)
+    age_years: int | None = Field(default=None, ge=0)
+    gender: str | None = Field(default=None, max_length=20)
+    description: str | None = None
+    image_urls: list[str] | None = None
+
+    @field_validator("image_urls")
+    @classmethod
+    def validate_optional_image_urls(cls, urls: list[str] | None) -> list[str] | None:
+        if urls is None:
+            return None
+        if not urls:
+            raise ValueError("At least one image URL is required when imageUrls is provided.")
+        return [validate_http_url(u) for u in urls]
+
+
 class AnimalOut(CamelModel):
     id: int
     shelter_id: int
