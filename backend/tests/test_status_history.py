@@ -1,22 +1,17 @@
-from datetime import datetime
-
 import pytest
 
 from app.core import security
 from app.models import (
     Animal,
-    AnimalStatus,
     AnimalStatusHistory,
     Application,
-    ApplicationStatus,
     ShelterProfile,
     User,
-    UserRole,
 )
+from app.models.enums import AnimalStatus, ApplicationStatus, UserRole
 from app.models.status_history import StatusHistoryIsImmutable
-from app.repositories import status_history_repository
+from app.repositories import history_repository
 from app.schemas.status_history import StatusChange
-from app.services import status_history_service
 
 # --- test data -------------------------------------------------------------
 
@@ -41,11 +36,21 @@ def make_shelter(db, owner):
     return shelter
 
 
-def new_animal(shelter):
-    return Animal(
+def new_animal(db, shelter):
+    animal = Animal(
         shelter_id=shelter.id, name="Pamuk", species="Dog", breed="Golden Retriever",
         age_years=2, gender="Female",
     )
+    db.add(animal)
+    db.flush()
+    return animal
+
+
+def change_animal_status(db, animal, new_status, changed_by, *, first=False):
+    """The same pattern the services use: record the change, then set the status."""
+    previous = None if first else animal.status
+    history_repository.record_animal_change(db, animal.id, previous, new_status, changed_by)
+    animal.status = new_status
 
 
 @pytest.fixture
@@ -58,10 +63,10 @@ def data(db_session):
     shelter = make_shelter(db_session, owner)
     make_shelter(db_session, other_owner)
 
-    animal = new_animal(shelter)
-    status_history_service.set_animal_status(db_session, animal, AnimalStatus.AVAILABLE, owner.id)
-    status_history_service.set_animal_status(db_session, animal, AnimalStatus.RESERVED, owner.id)
-    status_history_service.set_animal_status(db_session, animal, AnimalStatus.ADOPTED, owner.id)
+    animal = new_animal(db_session, shelter)
+    change_animal_status(db_session, animal, AnimalStatus.AVAILABLE, owner.id, first=True)
+    change_animal_status(db_session, animal, AnimalStatus.RESERVED, owner.id)
+    change_animal_status(db_session, animal, AnimalStatus.ADOPTED, owner.id)
     db_session.commit()
     return {"owner": owner, "other_owner": other_owner, "admin": admin, "adopter": adopter,
             "shelter": shelter, "animal": animal}
@@ -71,75 +76,58 @@ def auth_header(user):
     return {"Authorization": f"Bearer {security.create_access_token(user.id, user.role.value)}"}
 
 
-# --- helper (set_animal_status / set_application_status) ---------------------
+# --- reading and immutability ----------------------------------------------
 
 
-def test_first_status_of_a_new_animal_has_no_previous_status(db_session, data):
-    animal = new_animal(data["shelter"])
-
-    entry = status_history_service.set_animal_status(
-        db_session, animal, AnimalStatus.AVAILABLE, data["owner"].id
-    )
-    db_session.commit()
-
-    assert animal.id is not None
-    assert entry.animal_id == animal.id
-    assert entry.previous_status is None
-    assert entry.new_status == AnimalStatus.AVAILABLE
-    assert entry.changed_by == data["owner"].id
-    assert isinstance(entry.changed_at, datetime)
-
-
-def test_status_change_records_previous_and_new_status(db_session, data):
-    entries = status_history_repository.list_for_animal(db_session, data["animal"].id)
+def test_animal_history_is_listed_oldest_first(db_session, data):
+    entries = history_repository.list_for_animal(db_session, data["animal"].id)
 
     assert [(e.previous_status, e.new_status) for e in entries] == [
         (None, AnimalStatus.AVAILABLE),
         (AnimalStatus.AVAILABLE, AnimalStatus.RESERVED),
         (AnimalStatus.RESERVED, AnimalStatus.ADOPTED),
     ]
-    assert data["animal"].status == AnimalStatus.ADOPTED
+    assert all(e.changed_by == data["owner"].id for e in entries)
 
 
-def test_application_status_change_is_recorded(db_session, data):
+def test_application_history_is_listed_oldest_first(db_session, data):
     application = Application(
         adopter_id=data["adopter"].id, animal_id=data["animal"].id, lives_in_apartment=False
     )
+    db_session.add(application)
+    db_session.flush()
     adopter_id, owner_id = data["adopter"].id, data["owner"].id
-
-    status_history_service.set_application_status(
-        db_session, application, ApplicationStatus.PENDING, adopter_id
+    history_repository.record_application_change(
+        db_session, application.id, None, ApplicationStatus.PENDING, adopter_id
     )
-    status_history_service.set_application_status(
-        db_session, application, ApplicationStatus.APPROVED, owner_id
+    history_repository.record_application_change(
+        db_session, application.id, ApplicationStatus.PENDING, ApplicationStatus.APPROVED, owner_id
     )
     db_session.commit()
 
-    entries = status_history_repository.list_for_application(db_session, application.id)
+    entries = history_repository.list_for_application(db_session, application.id)
     assert [(e.previous_status, e.new_status, e.changed_by) for e in entries] == [
         (None, ApplicationStatus.PENDING, adopter_id),
         (ApplicationStatus.PENDING, ApplicationStatus.APPROVED, owner_id),
     ]
-    assert application.status == ApplicationStatus.APPROVED
 
 
 def test_rollback_removes_status_change_and_history_together(db_session, data):
     animal = data["animal"]
-    before = len(status_history_repository.list_for_animal(db_session, animal.id))
+    before = len(history_repository.list_for_animal(db_session, animal.id))
 
-    status_history_service.set_animal_status(
-        db_session, animal, AnimalStatus.ARCHIVED, data["owner"].id
-    )
+    change_animal_status(db_session, animal, AnimalStatus.ARCHIVED, data["owner"].id)
+    db_session.flush()
     db_session.rollback()
 
     db_session.refresh(animal)
     assert animal.status == AnimalStatus.ADOPTED
-    assert len(status_history_repository.list_for_animal(db_session, animal.id)) == before
+    assert len(history_repository.list_for_animal(db_session, animal.id)) == before
 
 
 @pytest.mark.parametrize("action", ["update", "delete"])
 def test_history_records_cannot_be_changed_or_deleted(db_session, data, action):
-    entry = status_history_repository.list_for_animal(db_session, data["animal"].id)[0]
+    entry = history_repository.list_for_animal(db_session, data["animal"].id)[0]
 
     if action == "update":
         entry.new_status = AnimalStatus.ARCHIVED
@@ -155,10 +143,13 @@ def test_status_change_schema_for_application_history(db_session, data):
     application = Application(
         adopter_id=data["adopter"].id, animal_id=data["animal"].id, lives_in_apartment=True
     )
-    entry = status_history_service.set_application_status(
-        db_session, application, ApplicationStatus.PENDING, data["adopter"].id
+    db_session.add(application)
+    db_session.flush()
+    history_repository.record_application_change(
+        db_session, application.id, None, ApplicationStatus.PENDING, data["adopter"].id
     )
     db_session.commit()
+    entry = history_repository.list_for_application(db_session, application.id)[0]
 
     body = StatusChange.from_application(entry).model_dump(by_alias=True, mode="json")
 
@@ -203,8 +194,7 @@ def test_admin_gets_history_of_any_animal(client, data):
 
 
 def test_animal_without_history_returns_empty_list(client, db_session, data):
-    animal = new_animal(data["shelter"])
-    db_session.add(animal)
+    animal = new_animal(db_session, data["shelter"])
     db_session.commit()
 
     response = client.get(url(animal.id), headers=auth_header(data["owner"]))

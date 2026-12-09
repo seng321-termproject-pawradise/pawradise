@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { getAnimalName, getAnimalStatusHistory } from '../../api/statusHistory'
+import ErrorState from '../../components/errors/ErrorState'
 import './AnimalStatusHistory.css'
 
 // Colours follow the Pawradise design system (docs/09-ui-ux.md).
@@ -25,13 +26,6 @@ function formatDateTime(value) {
     hour: '2-digit',
     minute: '2-digit',
   })
-}
-
-function errorMessage(error) {
-  if (error?.status === 401) return 'Your session has expired. Please log in again.'
-  if (error?.status === 403) return 'You can only view the history of your own shelter’s animals.'
-  if (error?.status === 404) return 'The animal was not found.'
-  return error?.message ?? 'Something went wrong. Please try again.'
 }
 
 // Screen 14 – Animal Status History (US-15, FR-21)
@@ -60,6 +54,13 @@ export default function AnimalStatusHistory() {
     }
   }, [animalId])
 
+  // 401, 403 and 404 use the shared full-page error state (docs/09-ui-ux.md, Section 8).
+  if (state.error) {
+    return (
+      <ErrorState error={state.error} backTo="/shelter/animals" backLabel="Back to Animal Management" />
+    )
+  }
+
   const title = state.name ?? `Animal #${animalId}`
 
   return (
@@ -75,13 +76,11 @@ export default function AnimalStatusHistory() {
 
       {state.loading && <p className="history-muted">Loading status history…</p>}
 
-      {state.error && <div className="history-error">{errorMessage(state.error)}</div>}
-
-      {!state.loading && !state.error && state.history.length === 0 && (
+      {!state.loading && state.history.length === 0 && (
         <p className="history-muted">No status changes have been recorded for this animal yet.</p>
       )}
 
-      {!state.loading && !state.error && state.history.length > 0 && (
+      {!state.loading && state.history.length > 0 && (
         <div className="history-card">
           <table className="history-table">
             <thead>

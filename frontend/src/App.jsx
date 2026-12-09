@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 
 import AppLayout from './layouts/AppLayout'
+import ErrorPage from './pages/errors/ErrorPage'
+import NotFoundPage from './pages/errors/NotFoundPage'
 import Placeholder from './pages/Placeholder'
 import AnimalStatusHistory from './pages/shelter/AnimalStatusHistory'
 
@@ -41,7 +43,8 @@ export default function App() {
         <Route path="/admin/shelter-requests/:shelterId" element={page('18 – Shelter Registration Review')} />
       </Route>
 
-      <Route path="*" element={page('Error 404 – Page not found')} />
+      <Route path="/error/:code" element={<ErrorPage />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }

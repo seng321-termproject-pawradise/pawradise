@@ -103,3 +103,15 @@ def test_require_role_blocks_wrong_role(client):
     token = register_and_login(client)
     response = client.get("/api/_test/admin-only", headers=auth_header(token))
     assert response.status_code == 403
+
+
+def test_register_blank_full_name_returns_400(client):
+    response = client.post("/api/auth/register", json={**REGISTER, "fullName": "   "})
+    assert response.status_code == 400
+    assert "fullName" in response.json()["message"]
+
+
+def test_register_strips_full_name(client):
+    response = client.post("/api/auth/register", json={**REGISTER, "fullName": "  Ayse Yilmaz  "})
+    assert response.status_code == 201
+    assert response.json()["fullName"] == "Ayse Yilmaz"

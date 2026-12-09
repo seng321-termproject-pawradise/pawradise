@@ -20,13 +20,6 @@
   margin: 0 0 24px;
 }
 
-.history-error {
-  padding: 12px 16px;
-  border-radius: 8px;
-  color: var(--danger);
-  background: #feeceb;
-}
-
 .history-card {
   background: #fff;
   border: 1px solid var(--border);
