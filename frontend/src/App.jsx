@@ -4,6 +4,7 @@ import AppLayout from './layouts/AppLayout'
 import ErrorPage from './pages/errors/ErrorPage'
 import NotFoundPage from './pages/errors/NotFoundPage'
 import Placeholder from './pages/Placeholder'
+import Handover from './pages/shelter/Handover'
 
 // Temporary until login is implemented (US-01): set in the browser console with
 // localStorage.setItem('pawradise_role', 'ADMIN') and reload.
@@ -34,7 +35,7 @@ export default function App() {
         <Route path="/shelter/applications" element={page('12 – Application Management')} />
         <Route path="/shelter/applications/:applicationId" element={page('13 – Application Review')} />
         <Route path="/shelter/animals/:animalId/history" element={page('14 – Animal Status History')} />
-        <Route path="/shelter/animals/:animalId/handover" element={page('15 – Handover')} />
+        <Route path="/shelter/animals/:animalId/handover" element={<Handover />} />
 
         {/* Admin */}
         <Route path="/admin/users" element={page('16 – User Management')} />
