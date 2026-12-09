@@ -3,15 +3,14 @@ from typing import Literal
 
 from pydantic import field_validator
 
-from app.models import AnimalStatusHistory, ApplicationStatusHistory
+from app.models import AnimalStatusHistory
 from app.schemas.common import CamelModel
 
 
 class StatusChange(CamelModel):
     """One recorded status change (OpenAPI schema ``StatusChange``, BR-09).
 
-    Used for both history tables: GET /animals/{animalId}/status-history and
-    ``ApplicationDetail.statusHistory``.
+    Used by GET /animals/{animalId}/status-history.
     """
 
     id: int
@@ -34,18 +33,6 @@ class StatusChange(CamelModel):
             id=entry.id,
             entity_type="ANIMAL",
             entity_id=entry.animal_id,
-            previous_status=entry.previous_status.value if entry.previous_status else None,
-            new_status=entry.new_status.value,
-            changed_by=entry.changed_by,
-            changed_at=entry.changed_at,
-        )
-
-    @classmethod
-    def from_application(cls, entry: ApplicationStatusHistory) -> "StatusChange":
-        return cls(
-            id=entry.id,
-            entity_type="APPLICATION",
-            entity_id=entry.application_id,
             previous_status=entry.previous_status.value if entry.previous_status else None,
             new_status=entry.new_status.value,
             changed_by=entry.changed_by,

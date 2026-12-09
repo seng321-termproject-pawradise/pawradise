@@ -4,14 +4,12 @@ from app.core import security
 from app.models import (
     Animal,
     AnimalStatusHistory,
-    Application,
     ShelterProfile,
     User,
 )
-from app.models.enums import AnimalStatus, ApplicationStatus, UserRole
+from app.models.enums import AnimalStatus, UserRole
 from app.models.status_history import StatusHistoryIsImmutable
 from app.repositories import history_repository
-from app.schemas.status_history import StatusChange
 
 # --- test data -------------------------------------------------------------
 
@@ -90,28 +88,6 @@ def test_animal_history_is_listed_oldest_first(db_session, data):
     assert all(e.changed_by == data["owner"].id for e in entries)
 
 
-def test_application_history_is_listed_oldest_first(db_session, data):
-    application = Application(
-        adopter_id=data["adopter"].id, animal_id=data["animal"].id, lives_in_apartment=False
-    )
-    db_session.add(application)
-    db_session.flush()
-    adopter_id, owner_id = data["adopter"].id, data["owner"].id
-    history_repository.record_application_change(
-        db_session, application.id, None, ApplicationStatus.PENDING, adopter_id
-    )
-    history_repository.record_application_change(
-        db_session, application.id, ApplicationStatus.PENDING, ApplicationStatus.APPROVED, owner_id
-    )
-    db_session.commit()
-
-    entries = history_repository.list_for_application(db_session, application.id)
-    assert [(e.previous_status, e.new_status, e.changed_by) for e in entries] == [
-        (None, ApplicationStatus.PENDING, adopter_id),
-        (ApplicationStatus.PENDING, ApplicationStatus.APPROVED, owner_id),
-    ]
-
-
 def test_rollback_removes_status_change_and_history_together(db_session, data):
     animal = data["animal"]
     before = len(history_repository.list_for_animal(db_session, animal.id))
@@ -139,30 +115,6 @@ def test_history_records_cannot_be_changed_or_deleted(db_session, data, action):
     db_session.rollback()
 
 
-def test_status_change_schema_for_application_history(db_session, data):
-    application = Application(
-        adopter_id=data["adopter"].id, animal_id=data["animal"].id, lives_in_apartment=True
-    )
-    db_session.add(application)
-    db_session.flush()
-    history_repository.record_application_change(
-        db_session, application.id, None, ApplicationStatus.PENDING, data["adopter"].id
-    )
-    db_session.commit()
-    entry = history_repository.list_for_application(db_session, application.id)[0]
-
-    body = StatusChange.from_application(entry).model_dump(by_alias=True, mode="json")
-
-    assert body["entityType"] == "APPLICATION"
-    assert body["entityId"] == application.id
-    assert body["previousStatus"] is None
-    assert body["newStatus"] == "Pending"
-    assert body["changedAt"].endswith("Z")
-
-
-# --- GET /api/animals/{animalId}/status-history ------------------------------
-
-
 def url(animal_id):
     return f"/api/animals/{animal_id}/status-history"
 
@@ -184,6 +136,7 @@ def test_shelter_owner_gets_history_oldest_first(client, data):
     assert first["entityType"] == "ANIMAL"
     assert first["entityId"] == data["animal"].id
     assert first["changedBy"] == data["owner"].id
+    assert first["changedAt"].endswith("Z")  # UTC
 
 
 def test_admin_gets_history_of_any_animal(client, data):

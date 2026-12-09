@@ -40,7 +40,8 @@ def record_animal_change(
         )
     )
 
-# US-15 (FR-21): read the history, oldest first. The id breaks ties within the same second.
+
+# US-15 (FR-21): history of an animal, oldest first (id breaks ties within one second).
 
 
 def list_for_animal(db: Session, animal_id: int) -> list[AnimalStatusHistory]:
@@ -48,14 +49,5 @@ def list_for_animal(db: Session, animal_id: int) -> list[AnimalStatusHistory]:
         select(AnimalStatusHistory)
         .where(AnimalStatusHistory.animal_id == animal_id)
         .order_by(AnimalStatusHistory.changed_at, AnimalStatusHistory.id)
-    )
-    return list(db.scalars(query))
-
-
-def list_for_application(db: Session, application_id: int) -> list[ApplicationStatusHistory]:
-    query = (
-        select(ApplicationStatusHistory)
-        .where(ApplicationStatusHistory.application_id == application_id)
-        .order_by(ApplicationStatusHistory.changed_at, ApplicationStatusHistory.id)
     )
     return list(db.scalars(query))
