@@ -1,4 +1,5 @@
-/* Screen 14 – Animal Status History. Uses the colour variables from index.css. */
+/* Screen 14 – Animal Status History. Layout follows the Figma design
+   (docs/assets/ui-ux/screens/14-animal-status-history.png). */
 
 .history-back {
   color: var(--primary);
@@ -7,73 +8,93 @@
 }
 
 .history-title {
-  margin: 16px 0 4px;
-  font-size: 28px;
-}
-
-.history-subtitle,
-.history-muted {
-  color: var(--text-secondary);
-}
-
-.history-subtitle {
-  margin: 0 0 24px;
+  margin: 16px 0 24px;
+  font-size: 36px;
 }
 
 .history-card {
+  margin-bottom: 24px;
+  padding: 24px;
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 12px;
-  overflow-x: auto;
 }
 
-.history-table {
-  width: 100%;
-  border-collapse: collapse;
+.history-animal {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 20px;
 }
 
-.history-table th,
-.history-table td {
-  padding: 14px 20px;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
+.history-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
 }
 
-.history-table th {
+.history-thumb-empty {
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft);
+  font-size: 22px;
+}
+
+.history-muted {
+  margin: 0;
   color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  background: #f6f7f4;
 }
 
-.history-table tr:last-child td {
-  border-bottom: none;
+.history-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.history-badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
+/* Dot and vertical line on the left of every entry. */
+.history-entry {
+  position: relative;
+  padding: 0 0 28px 28px;
 }
 
-.status-available {
-  color: #2f6848;
-  background: #e8f2eb;
+.history-entry::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primary);
 }
 
-.status-reserved {
-  color: #946200;
-  background: #fff4d6;
+.history-entry:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 24px;
+  bottom: 4px;
+  left: 5px;
+  width: 2px;
+  background: var(--border);
 }
 
-.status-adopted {
-  color: #175cd3;
-  background: #eaf2ff;
+.history-entry:last-child {
+  padding-bottom: 0;
 }
 
-.status-archived {
-  color: #667085;
-  background: #f0f1f2;
+.history-change {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.history-arrow {
+  color: var(--text-secondary);
+}
+
+.history-meta {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
 }

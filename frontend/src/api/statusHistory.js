@@ -5,11 +5,11 @@ export function getAnimalStatusHistory(animalId) {
   return apiRequest(`/animals/${animalId}/status-history`)
 }
 
-// Only used for the page title; the history is still shown if the animal cannot be loaded.
-export async function getAnimalName(animalId) {
+// getAnimal (US-11), for the animal card. Returns null until that endpoint exists,
+// so the history is still shown.
+export async function getAnimalSafe(animalId) {
   try {
-    const animal = await apiRequest(`/animals/${animalId}`)
-    return animal?.name ?? null
+    return await apiRequest(`/animals/${animalId}`)
   } catch {
     return null
   }
