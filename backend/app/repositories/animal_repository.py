@@ -1,5 +1,5 @@
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, selectinload
 
 from app.models.animal import Animal, AnimalImage
 from app.models.enums import AnimalStatus
@@ -16,6 +16,30 @@ class AnimalRepository:
         if for_update:
             stmt = stmt.with_for_update()
         return self.db.scalar(stmt)
+
+    def list_animals(
+        self,
+        *,
+        shelter_id: int | None = None,
+        status: AnimalStatus | None = None,
+        species: str | None = None,
+        min_age: int | None = None,
+        max_age: int | None = None,
+    ) -> list[Animal]:
+        """US-10: every filter is optional; None means "do not filter"."""
+        stmt = select(Animal).options(selectinload(Animal.images))
+        if shelter_id is not None:
+            stmt = stmt.where(Animal.shelter_id == shelter_id)
+        if status is not None:
+            stmt = stmt.where(Animal.status == status)
+        if species:
+            stmt = stmt.where(func.lower(Animal.species) == species.strip().lower())
+        if min_age is not None:
+            stmt = stmt.where(Animal.age_years >= min_age)
+        if max_age is not None:
+            stmt = stmt.where(Animal.age_years <= max_age)
+        stmt = stmt.order_by(Animal.created_at.desc(), Animal.id.desc())
+        return list(self.db.scalars(stmt))
 
     def update_animal(
         self,
