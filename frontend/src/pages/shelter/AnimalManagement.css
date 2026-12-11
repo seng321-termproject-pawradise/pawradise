@@ -1,0 +1,180 @@
+/* Screen 9 – Animal Management. Colours follow the Figma design (docs/assets/ui-ux/screens/09-animal-management.png). */
+
+.manage-page {
+  max-width: 1312px;
+}
+
+.manage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.manage-title {
+  margin: 0;
+  font-size: 36px;
+}
+
+.manage-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.manage-tab {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: #fff;
+  cursor: pointer;
+}
+
+.manage-tab-active {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+  font-weight: 500;
+}
+
+.manage-card {
+  padding: 8px 24px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.manage-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.manage-table th {
+  padding: 20px 0 12px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+}
+
+.manage-table td {
+  padding: 16px 16px 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.manage-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.manage-name {
+  font-weight: 500;
+}
+
+.manage-thumb {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.manage-thumb-empty {
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft);
+  font-size: 20px;
+}
+
+.manage-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.manage-button,
+.manage-button-outline,
+.manage-button-danger {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.manage-button {
+  border: 1px solid var(--primary);
+  color: #fff;
+  background: var(--primary);
+}
+
+.manage-button-outline {
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  background: #fff;
+}
+
+.manage-button-danger {
+  border: 1px solid var(--danger);
+  color: #fff;
+  background: var(--danger);
+}
+
+.manage-button-outline:disabled,
+.manage-button-danger:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.manage-link {
+  padding: 10px 12px;
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.manage-empty {
+  margin: 0;
+  padding: 32px 0;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.manage-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(16 24 20 / 40%);
+}
+
+.manage-dialog {
+  width: min(480px, calc(100% - 32px));
+  padding: 28px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.manage-dialog h2 {
+  margin: 0 0 12px;
+}
+
+.manage-dialog p {
+  margin: 0 0 24px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.manage-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}

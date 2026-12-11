@@ -6,6 +6,7 @@ import EditAnimalPage from './pages/EditAnimalPage'
 import ErrorPage from './pages/errors/ErrorPage'
 import NotFoundPage from './pages/errors/NotFoundPage'
 import Placeholder from './pages/Placeholder'
+import AnimalManagement from './pages/shelter/AnimalManagement'
 
 // Temporary until login is implemented (US-01): set in the browser console with
 // localStorage.setItem('pawradise_role', 'ADMIN') and reload.
@@ -30,7 +31,7 @@ export default function App() {
 
         {/* Shelter Owner */}
         <Route path="/shelter/profile" element={page('8 – Shelter Profile')} />
-        <Route path="/shelter/animals" element={page('9 – Animal Management')} />
+        <Route path="/shelter/animals" element={<AnimalManagement />} />
         <Route path="/shelter/animals/new" element={<AddAnimalPage />} />
         <Route path="/shelter/animals/:animalId/edit" element={<EditAnimalPage />} />
         <Route path="/shelter/applications" element={page('12 – Application Management')} />
