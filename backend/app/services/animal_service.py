@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 
-from app.core.errors import Conflict, Forbidden, NotFound
+from app.core.deps import load_approved_shelter
+from app.core.errors import BadRequest, Conflict, Forbidden, NotFound
 from app.models.enums import AnimalStatus, ShelterStatus, UserRole
 from app.models.shelter_profile import ShelterProfile
 from app.models.user import User
@@ -14,13 +15,48 @@ class AnimalService:
         self.db = db
         self.repo = AnimalRepository(db)
 
+    def list_animals(
+        self,
+        current_user: User,
+        *,
+        status: AnimalStatus | None = None,
+        species: str | None = None,
+        min_age: int | None = None,
+        max_age: int | None = None,
+    ) -> list[AnimalOut]:
+        """US-10 (FR-13, FR-14) with the role rules of K22.
+
+        - Adopter: only Available animals (the public catalogue).
+        - Shelter Owner: only the animals of their own, Approved shelter; all statuses
+          unless a status is given.
+        - Admin: all animals; all statuses unless a status is given.
+        """
+        if min_age is not None and max_age is not None and min_age > max_age:
+            raise BadRequest("minAge cannot be greater than maxAge.")
+
+        shelter_id = None
+        if current_user.role == UserRole.ADOPTER:
+            if status not in (None, AnimalStatus.AVAILABLE):
+                raise Forbidden("Adopters can only list Available animals.")
+            status = AnimalStatus.AVAILABLE
+        elif current_user.role == UserRole.SHELTER_OWNER:
+            shelter_id = load_approved_shelter(self.db, current_user).id
+
+        animals = self.repo.list_animals(
+            shelter_id=shelter_id,
+            status=status,
+            species=species,
+            min_age=min_age,
+            max_age=max_age,
+        )
+        return [AnimalOut.model_validate(animal) for animal in animals]
 
     def get_animal(self, animal_id: int) -> AnimalOut:
         """US-11 (FR-15): any authenticated user, any status (K22)."""
         animal = self.repo.get_animal_by_id(animal_id)
         if animal is None:
             raise NotFound("Animal not found.")
-        return AnimalOut.model_validate(animal) 
+        return AnimalOut.model_validate(animal)
 
     def create_animal(
         self, current_user: User, shelter: ShelterProfile, payload: NewAnimal
