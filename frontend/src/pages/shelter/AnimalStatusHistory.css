@@ -1,0 +1,100 @@
+/* Screen 14 – Animal Status History. Layout follows the Figma design
+   (docs/assets/ui-ux/screens/14-animal-status-history.png). */
+
+.history-back {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.history-title {
+  margin: 16px 0 24px;
+  font-size: 36px;
+}
+
+.history-card {
+  margin-bottom: 24px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.history-animal {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 20px;
+}
+
+.history-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.history-thumb-empty {
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft);
+  font-size: 22px;
+}
+
+.history-muted {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.history-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Dot and vertical line on the left of every entry. */
+.history-entry {
+  position: relative;
+  padding: 0 0 28px 28px;
+}
+
+.history-entry::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.history-entry:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 24px;
+  bottom: 4px;
+  left: 5px;
+  width: 2px;
+  background: var(--border);
+}
+
+.history-entry:last-child {
+  padding-bottom: 0;
+}
+
+.history-change {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.history-arrow {
+  color: var(--text-secondary);
+}
+
+.history-meta {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
