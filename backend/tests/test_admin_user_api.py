@@ -208,3 +208,88 @@ def test_existing_token_is_blocked_after_ban(client, accounts):
 
     after = client.post("/api/auth/logout", headers=target_headers)
     assert_error(after, 403, "FORBIDDEN")
+def test_admin_lists_users_without_secrets(client, db_session, accounts):
+    accounts["target"].banned = True
+    db_session.commit()
+
+    response = client.get(BASE, headers=headers(accounts["admin"]))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert [item["id"] for item in body] == sorted(
+        user.id for user in accounts.values()
+    )
+
+    by_id = {item["id"]: item for item in body}
+    for user in accounts.values():
+        assert by_id[user.id] == {
+            "id": user.id,
+            "fullName": user.full_name,
+            "email": user.email,
+            "role": user.role.value,
+            "banned": user.banned,
+        }
+
+
+@pytest.mark.parametrize("role", list(UserRole))
+def test_admin_filters_users_by_role(client, accounts, role):
+    response = client.get(
+        BASE,
+        params={"role": role.value},
+        headers=headers(accounts["admin"]),
+    )
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()] == sorted(
+        user.id for user in accounts.values() if user.role == role
+    )
+
+
+def test_admin_list_returns_empty_for_unmatched_role(
+    client, db_session, accounts
+):
+    accounts["owner"].role = UserRole.ADOPTER
+    db_session.commit()
+
+    response = client.get(
+        BASE,
+        params={"role": UserRole.SHELTER_OWNER.value},
+        headers=headers(accounts["admin"]),
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+@pytest.mark.parametrize(
+    "auth_headers",
+    [{}, {"Authorization": "Bearer invalid-token"}],
+)
+def test_list_users_requires_authentication(client, accounts, auth_headers):
+    response = client.get(BASE, headers=auth_headers)
+    assert_error(response, 401, "UNAUTHORIZED")
+
+
+@pytest.mark.parametrize("actor", ["adopter", "owner"])
+def test_list_users_rejects_non_admin(client, accounts, actor):
+    response = client.get(BASE, headers=headers(accounts[actor]))
+    assert_error(response, 403, "FORBIDDEN")
+
+
+def test_list_users_rejects_banned_admin(client, db_session, accounts):
+    admin = accounts["admin"]
+    auth_headers = headers(admin)
+    admin.banned = True
+    db_session.commit()
+
+    response = client.get(BASE, headers=auth_headers)
+    assert_error(response, 403, "FORBIDDEN")
+
+
+def test_list_users_rejects_invalid_role(client, accounts):
+    response = client.get(
+        BASE,
+        params={"role": "INVALID"},
+        headers=headers(accounts["admin"]),
+    )
+    assert_error(response, 400, "BAD_REQUEST")

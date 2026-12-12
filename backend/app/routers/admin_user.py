@@ -32,3 +32,11 @@ def unban_user(
     db: Session = Depends(get_db),
 ):
     return service.unban_user(db, userId)
+
+@router.get("", response_model=list[UserOut])
+def list_users(
+    role: UserRole | None = None,
+    admin: User = Depends(require_role(UserRole.ADMIN)),
+    db: Session = Depends(get_db),
+):
+    return service.list_users(db, role)

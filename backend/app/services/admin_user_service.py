@@ -56,3 +56,6 @@ def unban_user(db: Session, user_id: int) -> User:
     except Exception:
         db.rollback()
         raise
+
+def list_users(db: Session, role: UserRole | None = None) -> list[User]:
+    return repository.list_users(db, role)
