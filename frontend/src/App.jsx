@@ -12,6 +12,7 @@ import ShelterProfile from './pages/shelter/ShelterProfile'
 import ShelterRequestReview from './pages/admin/ShelterRequestReview'
 import ShelterRequests from './pages/admin/ShelterRequests'
 import AnimalStatusHistory from './pages/shelter/AnimalStatusHistory'
+import UserManagement from './pages/admin/UserManagement'
 
 // Temporary until login is implemented (US-01): set in the browser console with
 // localStorage.setItem('pawradise_role', 'ADMIN') and reload.
@@ -45,7 +46,7 @@ export default function App() {
         <Route path="/shelter/animals/:animalId/handover" element={page('15 – Handover')} />
 
         {/* Admin */}
-        <Route path="/admin/users" element={page('16 – User Management')} />
+        <Route path="/admin/users" element={<UserManagement />} />
         <Route path="/admin/shelter-requests" element={<ShelterRequests />} />
         <Route path="/admin/shelter-requests/:shelterId" element={<ShelterRequestReview />} />
       </Route>
