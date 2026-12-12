@@ -14,6 +14,14 @@ class AnimalService:
         self.db = db
         self.repo = AnimalRepository(db)
 
+
+    def get_animal(self, animal_id: int) -> AnimalOut:
+        """US-11 (FR-15): any authenticated user, any status (K22)."""
+        animal = self.repo.get_animal_by_id(animal_id)
+        if animal is None:
+            raise NotFound("Animal not found.")
+        return AnimalOut.model_validate(animal) 
+
     def create_animal(
         self, current_user: User, shelter: ShelterProfile, payload: NewAnimal
     ) -> AnimalOut:
