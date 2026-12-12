@@ -3,9 +3,10 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from app.core.errors import Conflict, Forbidden, NotFound, Unprocessable
-from app.models import Animal, Application, ShelterProfile, User
+from app.models import Animal, Application, ApplicationDocument, ShelterProfile, User
 from app.models.enums import AnimalStatus, ApplicationStatus
 from app.repositories import application_repository, history_repository, user_repository
+from app.schemas.application import NewApplication
 
 ADOPTION_LIMIT = 3  # BR-08
 APARTMENT_PERMISSION = "APARTMENT_PERMISSION"  # BR-06
@@ -43,6 +44,48 @@ def _set_application_status(db, application, new_status, changed_by) -> None:
         db, application.id, application.status, new_status, changed_by
     )
     application.status = new_status
+
+
+def submit(db: Session, user: User, data: NewApplication) -> Application:
+    """FR-16 (US-12): an Adopter applies for an Available animal; the application starts Pending."""
+    try:
+        # K20: users -> animals -> applications. Inserting the application makes InnoDB take
+        # shared locks on the adopter and animal rows (foreign keys), so we lock them ourselves
+        # first, in the common order. Locking the animal also makes the status check below safe
+        # against a concurrent approval or archive of the same animal.
+        _lock_users(db, {user.id})
+        animal = application_repository.lock_animal(db, data.animal_id)
+        if animal is None:
+            raise NotFound("The animal was not found.")
+        if animal.status != AnimalStatus.AVAILABLE:
+            raise Conflict("This animal is not available for adoption.")
+        # K23: one Pending application per adopter and animal. Applying again after a
+        # Withdrawn or Rejected application is allowed. The adopter's row is locked above,
+        # so two simultaneous requests of the same adopter are handled one after the other.
+        if application_repository.has_pending_application(db, user.id, animal.id):
+            raise Conflict("You already have a pending application for this animal.")
+
+        application = Application(
+            adopter_id=user.id,
+            animal_id=animal.id,
+            lives_in_apartment=data.lives_in_apartment,
+            note=data.note,
+            status=ApplicationStatus.PENDING,
+            documents=[ApplicationDocument(type=doc.type, url=doc.url) for doc in data.documents],
+        )
+        _check_documents(application, animal)  # BR-05, BR-06: the same rule as at approval
+
+        db.add(application)
+        db.flush()  # assigns application.id for the status history
+        history_repository.record_application_change(
+            db, application.id, None, ApplicationStatus.PENDING, user.id
+        )
+        db.commit()
+        db.refresh(application)
+        return application
+    except Exception:
+        db.rollback()
+        raise
 
 
 def approve(db: Session, shelter: ShelterProfile, user: User, application_id: int) -> ApprovalOutcome:

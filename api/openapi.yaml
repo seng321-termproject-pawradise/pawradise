@@ -475,7 +475,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: The animal is not available for adoption
+          description: The animal is not available for adoption, or the adopter already has a Pending application for this animal (K23)
           content:
             application/json:
               schema:

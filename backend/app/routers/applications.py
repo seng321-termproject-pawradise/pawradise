@@ -13,12 +13,22 @@ from app.core.deps import (
 from app.models import ShelterProfile, User
 from app.models.enums import ApplicationStatus, UserRole
 from app.repositories import application_repository
-from app.schemas.application import ApplicationDetailOut, ApplicationOut, ApprovalResult
+from app.schemas.application import ApplicationDetailOut, ApplicationOut, ApprovalResult, NewApplication
 from app.services import application_service, application_tracking_service
 
 router = APIRouter(prefix="/api/applications", tags=["Applications"])
 
 ApplicationId = Annotated[int, Path(alias="applicationId")]
+
+
+@router.post("", response_model=ApplicationOut, status_code=201)
+def submit_application(
+    data: NewApplication,
+    user: User = Depends(require_role(UserRole.ADOPTER)),
+    db: Session = Depends(get_db),
+):
+    """FR-16: an Adopter submits an application. Banned users get 403 from get_current_user (BR-07)."""
+    return application_service.submit(db, user, data)
 
 
 @router.get("", response_model=list[ApplicationOut])
