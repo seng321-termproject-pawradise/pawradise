@@ -5,6 +5,7 @@ import RequireAuth from './auth/RequireAuth'
 import RequireRole from './auth/RequireRole'
 import AppLayout from './layouts/AppLayout'
 import AddAnimalPage from './pages/AddAnimalPage'
+import AdoptionApplicationPage from './pages/AdoptionApplicationPage'
 import AnimalDetailPage from './pages/AnimalDetailPage'
 import EditAnimalPage from './pages/EditAnimalPage'
 import ErrorPage from './pages/errors/ErrorPage'
@@ -35,7 +36,7 @@ export default function App() {
         {/* Adopter */}
         <Route path="/animals" element={page('3 – Animal Listing')} />
         <Route path="/animals/:animalId" element={<AnimalDetailPage />} />
-        <Route path="/animals/:animalId/apply" element={page('5 – Adoption Application Form')} />
+        <Route path="/animals/:animalId/apply" element={<AdoptionApplicationPage />} />
         <Route path="/my-applications" element={page('6 – My Applications')} />
         <Route path="/my-applications/:applicationId" element={page('7 – Application Detail')} />
 
