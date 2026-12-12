@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import AnimalStatusHistory, ApplicationStatusHistory
@@ -38,3 +39,15 @@ def record_animal_change(
             changed_by=changed_by,
         )
     )
+
+
+# US-15 (FR-21): history of an animal, oldest first (id breaks ties within one second).
+
+
+def list_for_animal(db: Session, animal_id: int) -> list[AnimalStatusHistory]:
+    query = (
+        select(AnimalStatusHistory)
+        .where(AnimalStatusHistory.animal_id == animal_id)
+        .order_by(AnimalStatusHistory.changed_at, AnimalStatusHistory.id)
+    )
+    return list(db.scalars(query))
