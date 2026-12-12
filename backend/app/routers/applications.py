@@ -13,8 +13,8 @@ from app.core.deps import (
 from app.models import ShelterProfile, User
 from app.models.enums import ApplicationStatus, UserRole
 from app.repositories import application_repository
-from app.schemas.application import ApplicationOut, ApprovalResult, NewApplication
-from app.services import application_service
+from app.schemas.application import ApplicationDetailOut, ApplicationOut, ApprovalResult, NewApplication
+from app.services import application_service, application_tracking_service
 
 router = APIRouter(prefix="/api/applications", tags=["Applications"])
 
@@ -77,3 +77,23 @@ def reject_application(
     db: Session = Depends(get_db),
 ):
     return application_service.reject(db, shelter, user, application_id)
+
+
+@router.get("/{applicationId}", response_model=ApplicationDetailOut)
+def get_application(
+    application_id: ApplicationId,
+    user: User = Depends(require_role(UserRole.ADOPTER, UserRole.SHELTER_OWNER)),
+    db: Session = Depends(get_db),
+):
+    """US-13 (FR-17): one application with its full status history."""
+    return application_tracking_service.get_detail(db, user, application_id)
+
+
+@router.post("/{applicationId}/withdraw", response_model=ApplicationOut)
+def withdraw_application(
+    application_id: ApplicationId,
+    adopter: User = Depends(require_role(UserRole.ADOPTER)),
+    db: Session = Depends(get_db),
+):
+    """US-13 (FR-18): the Adopter withdraws a Pending application (BR-03)."""
+    return application_tracking_service.withdraw(db, adopter, application_id)
