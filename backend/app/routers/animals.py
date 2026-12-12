@@ -23,6 +23,13 @@ def create_animal(
         current_user=current_user, shelter=shelter, payload=payload
     )
 
+@router.get("/{animal_id}", response_model=AnimalOut)
+def get_animal(
+    animal_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> AnimalOut:
+    return AnimalService(db).get_animal(animal_id)
 
 @router.patch("/{animal_id}", response_model=AnimalOut)
 def update_animal(
