@@ -11,7 +11,20 @@ export function setToken(token) {
   else localStorage.removeItem(TOKEN_KEY)
 }
 
-export async function apiRequest(path, { method = 'GET', body, token } = {}) {
+// Appends query parameters; undefined, null and '' are skipped (0 and false are kept).
+function withQuery(path, query) {
+  if (!query) return path
+  const params = new URLSearchParams()
+  Object.entries(query).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') params.append(key, String(value))
+  })
+  const queryString = params.toString()
+  if (!queryString) return path
+  return `${path}${path.includes('?') ? '&' : '?'}${queryString}`
+}
+
+// Optional: query (object of query parameters, used by GET /animals).
+export async function apiRequest(path, { method = 'GET', body, query, token } = {}) {
   const headers = { 'Content-Type': 'application/json' }
   let tokenUsed = token
 
@@ -31,7 +44,7 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
 
   let response
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`/api${withQuery(path, query)}`, {
       method,
       headers,
       body: body ? JSON.stringify(body) : undefined,
