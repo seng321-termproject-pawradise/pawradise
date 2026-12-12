@@ -6,6 +6,11 @@ import EditAnimalPage from './pages/EditAnimalPage'
 import ErrorPage from './pages/errors/ErrorPage'
 import NotFoundPage from './pages/errors/NotFoundPage'
 import Placeholder from './pages/Placeholder'
+import ApplicationDetail from './pages/applications/ApplicationDetail'
+import MyApplications from './pages/applications/MyApplications'
+import ShelterProfile from './pages/shelter/ShelterProfile'
+import ShelterRequestReview from './pages/admin/ShelterRequestReview'
+import ShelterRequests from './pages/admin/ShelterRequests'
 import AnimalStatusHistory from './pages/shelter/AnimalStatusHistory'
 
 // Temporary until login is implemented (US-01): set in the browser console with
@@ -26,11 +31,11 @@ export default function App() {
         <Route path="/animals" element={page('3 – Animal Listing')} />
         <Route path="/animals/:animalId" element={page('4 – Animal Detail')} />
         <Route path="/animals/:animalId/apply" element={page('5 – Adoption Application Form')} />
-        <Route path="/my-applications" element={page('6 – My Applications')} />
-        <Route path="/my-applications/:applicationId" element={page('7 – Application Detail')} />
+        <Route path="/my-applications" element={<MyApplications />} />
+        <Route path="/my-applications/:applicationId" element={<ApplicationDetail />} />
 
         {/* Shelter Owner */}
-        <Route path="/shelter/profile" element={page('8 – Shelter Profile')} />
+        <Route path="/shelter/profile" element={<ShelterProfile />} />
         <Route path="/shelter/animals" element={page('9 – Animal Management')} />
         <Route path="/shelter/animals/new" element={<AddAnimalPage />} />
         <Route path="/shelter/animals/:animalId/edit" element={<EditAnimalPage />} />
@@ -41,8 +46,8 @@ export default function App() {
 
         {/* Admin */}
         <Route path="/admin/users" element={page('16 – User Management')} />
-        <Route path="/admin/shelter-requests" element={page('17 – Shelter Registration Requests')} />
-        <Route path="/admin/shelter-requests/:shelterId" element={page('18 – Shelter Registration Review')} />
+        <Route path="/admin/shelter-requests" element={<ShelterRequests />} />
+        <Route path="/admin/shelter-requests/:shelterId" element={<ShelterRequestReview />} />
       </Route>
 
       <Route path="/error/:code" element={<ErrorPage />} />
