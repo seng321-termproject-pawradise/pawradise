@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey
+from sqlalchemy import DateTime, ForeignKey, event
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -36,3 +36,18 @@ class ApplicationStatusHistory(Base):
         BigIntId, ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )
     changed_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
+class StatusHistoryIsImmutable(Exception):
+    """Raised when code tries to change or delete a status history record (A-08)."""
+
+
+def _reject_change(mapper, connection, target):
+    raise StatusHistoryIsImmutable(
+        f"{type(target).__name__} records cannot be changed or deleted (A-08)."
+    )
+
+
+for _model in (AnimalStatusHistory, ApplicationStatusHistory):
+    event.listen(_model, "before_update", _reject_change)
+    event.listen(_model, "before_delete", _reject_change)
