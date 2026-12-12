@@ -169,6 +169,50 @@ def test_second_adopter_can_apply_for_same_animal(client: TestClient, db_session
     assert response.json()["status"] == "Pending"
 
 
+# --- K23: one Pending application per adopter and animal --------------------------------
+
+
+def test_second_pending_application_of_same_adopter_returns_409(
+    client: TestClient, db_session: Session
+) -> None:
+    animal = make_animal(db_session, make_shelter(db_session))
+    adopter = make_user(db_session, role=UserRole.ADOPTER)
+    make_application(db_session, animal, adopter=adopter)
+
+    response = client.post("/api/applications", json=body(animal.id), headers=auth_header(adopter))
+
+    assert response.status_code == 409
+    assert response.json()["message"] == "You already have a pending application for this animal."
+
+
+@pytest.mark.parametrize("old_status", [ApplicationStatus.WITHDRAWN, ApplicationStatus.REJECTED])
+def test_adopter_can_apply_again_after_withdrawn_or_rejected(
+    client: TestClient, db_session: Session, old_status: ApplicationStatus
+) -> None:
+    animal = make_animal(db_session, make_shelter(db_session))
+    adopter = make_user(db_session, role=UserRole.ADOPTER)
+    make_application(db_session, animal, adopter=adopter, status=old_status)
+
+    response = client.post("/api/applications", json=body(animal.id), headers=auth_header(adopter))
+
+    assert response.status_code == 201
+
+
+def test_pending_application_for_another_animal_does_not_block(
+    client: TestClient, db_session: Session
+) -> None:
+    shelter = make_shelter(db_session)
+    adopter = make_user(db_session, role=UserRole.ADOPTER)
+    make_application(db_session, make_animal(db_session, shelter), adopter=adopter)
+    other_animal = make_animal(db_session, shelter)
+
+    response = client.post(
+        "/api/applications", json=body(other_animal.id), headers=auth_header(adopter)
+    )
+
+    assert response.status_code == 201
+
+
 # --- Scenario 5 and 6: animal not available, unknown animal ------------------------------
 
 

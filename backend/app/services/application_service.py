@@ -59,6 +59,11 @@ def submit(db: Session, user: User, data: NewApplication) -> Application:
             raise NotFound("The animal was not found.")
         if animal.status != AnimalStatus.AVAILABLE:
             raise Conflict("This animal is not available for adoption.")
+        # K23: one Pending application per adopter and animal. Applying again after a
+        # Withdrawn or Rejected application is allowed. The adopter's row is locked above,
+        # so two simultaneous requests of the same adopter are handled one after the other.
+        if application_repository.has_pending_application(db, user.id, animal.id):
+            raise Conflict("You already have a pending application for this animal.")
 
         application = Application(
             adopter_id=user.id,
