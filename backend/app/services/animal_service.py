@@ -20,7 +20,7 @@ class AnimalService:
         animal = self.repo.get_animal_by_id(animal_id)
         if animal is None:
             raise NotFound("Animal not found.")
-        return AnimalOut.model_validate(animal) 
+        return AnimalOut.model_validate(animal)
 
     def create_animal(
         self, current_user: User, shelter: ShelterProfile, payload: NewAnimal
