@@ -1,27 +1,38 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 
+import HomeRedirect from './auth/HomeRedirect'
+import RequireAuth from './auth/RequireAuth'
+import RequireRole from './auth/RequireRole'
 import AppLayout from './layouts/AppLayout'
 import AddAnimalPage from './pages/AddAnimalPage'
 import EditAnimalPage from './pages/EditAnimalPage'
 import ErrorPage from './pages/errors/ErrorPage'
 import NotFoundPage from './pages/errors/NotFoundPage'
+import LoginPage from './pages/LoginPage'
 import Placeholder from './pages/Placeholder'
+import RegisterPage from './pages/RegisterPage'
 import AnimalManagement from './pages/shelter/AnimalManagement'
-
-// Temporary until login is implemented (US-01): set in the browser console with
-// localStorage.setItem('pawradise_role', 'ADMIN') and reload.
-const role = localStorage.getItem('pawradise_role') ?? 'ADOPTER'
+import AnimalStatusHistory from './pages/shelter/AnimalStatusHistory'
+import Handover from './pages/shelter/Handover'
 
 const page = (title) => <Placeholder title={title} />
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
-      <Route path="/login" element={page('1 – Login')} />
-      <Route path="/register" element={page('2 – Register')} />
+      <Route path="/" element={<HomeRedirect />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
 
-      <Route element={<AppLayout role={role} />}>
+      <Route
+        element={
+          <RequireAuth>
+            <RequireRole>
+              <AppLayout />
+            </RequireRole>
+          </RequireAuth>
+        }
+      >
         {/* Adopter */}
         <Route path="/animals" element={page('3 – Animal Listing')} />
         <Route path="/animals/:animalId" element={page('4 – Animal Detail')} />
@@ -36,8 +47,8 @@ export default function App() {
         <Route path="/shelter/animals/:animalId/edit" element={<EditAnimalPage />} />
         <Route path="/shelter/applications" element={page('12 – Application Management')} />
         <Route path="/shelter/applications/:applicationId" element={page('13 – Application Review')} />
-        <Route path="/shelter/animals/:animalId/history" element={page('14 – Animal Status History')} />
-        <Route path="/shelter/animals/:animalId/handover" element={page('15 – Handover')} />
+        <Route path="/shelter/animals/:animalId/history" element={<AnimalStatusHistory />} />
+        <Route path="/shelter/animals/:animalId/handover" element={<Handover />} />
 
         {/* Admin */}
         <Route path="/admin/users" element={page('16 – User Management')} />
