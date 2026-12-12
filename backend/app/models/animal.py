@@ -30,6 +30,10 @@ class Animal(TimestampMixin, Base):
     images: Mapped[list["AnimalImage"]] = relationship(
         back_populates="animal", cascade="all, delete-orphan", order_by="AnimalImage.id"
     )
+    @property
+    def image_urls(self) -> list[str]:
+        """The API exposes the images as a list of URLs (imageUrls)."""
+        return [image.url for image in self.images]
 
 
 class AnimalImage(Base):
