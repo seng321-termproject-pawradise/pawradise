@@ -227,6 +227,15 @@ Contribution record as of 24 November 2026.
 
 Sprint 2 contributions cover documentation, verification planning and static review. No runtime, security, performance, concurrency or deployment test results are claimed. Defined test targets and verification procedures do not represent executed tests.
 
+### Sprint 3
+
+QA record for Efekan Coşkun as of 13 December 2026.
+
+- Implemented shelter registration review ([#94](https://github.com/seng321-termproject-pawradise/pawradise/pull/94)), user ban and unban with automatic application rejection ([#100](https://github.com/seng321-termproject-pawradise/pawradise/pull/100)), and the admin user list with role filtering ([#111](https://github.com/seng321-termproject-pawradise/pawradise/pull/111)).
+- Reproduced the adoption quota race in [#99](https://github.com/seng321-termproject-pawradise/pawradise/pull/99#issuecomment-7415936130) and expanded MySQL concurrency checks to 100 runs per approval scenario in [#108](https://github.com/seng321-termproject-pawradise/pawradise/pull/108).
+- Reviewed [authentication](https://github.com/seng321-termproject-pawradise/pawradise/pull/79), [application approval](https://github.com/seng321-termproject-pawradise/pawradise/pull/99), [team decisions](https://github.com/seng321-termproject-pawradise/pawradise/pull/102) and [shelter profiles](https://github.com/seng321-termproject-pawradise/pawradise/pull/109).
+- Ran the [Sprint 3 QA scenarios](docs/11-sprint-3-qa.md) on `ddaa2a2` and reported [mobile overflow](https://github.com/seng321-termproject-pawradise/pawradise/issues/145).
+
 #### Commit History
 
 [Commits by @VarnaToent0](https://github.com/seng321-termproject-pawradise/pawradise/commits/develop?author=VarnaToent0)
