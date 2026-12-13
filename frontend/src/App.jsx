@@ -22,6 +22,7 @@ import ApplicationManagement from './pages/shelter/ApplicationManagement'
 import Handover from './pages/shelter/Handover'
 import ShelterProfile from './pages/shelter/ShelterProfile'
 import UserManagement from './pages/admin/UserManagement'
+import ApplicationReview from './pages/shelter/ApplicationReview'
 
 const page = (title) => <Placeholder title={title} />
 
@@ -54,7 +55,7 @@ export default function App() {
         <Route path="/shelter/animals/new" element={<AddAnimalPage />} />
         <Route path="/shelter/animals/:animalId/edit" element={<EditAnimalPage />} />
         <Route path="/shelter/applications" element={<ApplicationManagement />} />
-        <Route path="/shelter/applications/:applicationId" element={page('13 – Application Review')} />
+        <Route path="/shelter/applications/:applicationId" element={<ApplicationReview />} />
         <Route path="/shelter/animals/:animalId/history" element={<AnimalStatusHistory />} />
         <Route path="/shelter/animals/:animalId/handover" element={<Handover />} />
 
