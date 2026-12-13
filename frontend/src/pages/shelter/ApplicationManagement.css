@@ -1,0 +1,36 @@
+/* Screen 12 – Application Management: filter row (the table uses the shared .card/.table styles). */
+.am-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 8px 0 24px;
+}
+
+.am-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: #344054;
+}
+
+.am-field select {
+  min-width: 220px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: #101828;
+}
+
+.am-field select:focus {
+  outline: 2px solid #2f6848;
+  outline-offset: 1px;
+}
+
+.am-clear {
+  height: 44px;
+}
