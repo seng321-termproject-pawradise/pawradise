@@ -1,0 +1,151 @@
+/* Screen 15 – Handover. Colours follow the Figma design (docs/assets/ui-ux/screens/15-handover.png). */
+
+.handover-page {
+  max-width: 720px;
+}
+
+.handover-back {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.handover-title {
+  margin: 16px 0 24px;
+  font-size: 36px;
+}
+
+.handover-card {
+  margin-bottom: 24px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.handover-animal {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.handover-animal-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 20px;
+}
+
+.handover-animal-text .handover-muted {
+  font-size: 15px;
+}
+
+.handover-thumb {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.handover-thumb-empty {
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft);
+  font-size: 24px;
+}
+
+.handover-card-title {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+.handover-strong {
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+
+.handover-muted {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.handover-info,
+.handover-success {
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  border-radius: 8px;
+}
+
+.handover-info {
+  color: #1d4ed8;
+  background: #eaf1fd;
+}
+
+.handover-success {
+  color: #1f5135;
+  background: #e8f2eb;
+}
+
+.handover-success a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.handover-button,
+.handover-button-secondary {
+  padding: 12px 20px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.handover-button {
+  border: none;
+  color: #fff;
+  background: var(--primary);
+}
+
+.handover-button-secondary {
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: #fff;
+}
+
+.handover-button:disabled,
+.handover-button-secondary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.handover-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(16 24 20 / 40%);
+}
+
+.handover-dialog {
+  width: min(480px, calc(100% - 32px));
+  padding: 28px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.handover-dialog h2 {
+  margin: 0 0 12px;
+}
+
+.handover-dialog p {
+  margin: 0 0 24px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.handover-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
