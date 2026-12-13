@@ -7,6 +7,7 @@ from app.routers import (
     animals,
     applications,
     auth,
+    handover,
     shelters,
     status_history,
 )
@@ -19,6 +20,7 @@ app.include_router(animals.router)
 app.include_router(applications.router)
 app.include_router(shelters.router)
 app.include_router(status_history.router)
+app.include_router(handover.router)
 register_error_handlers(app)
 
 
