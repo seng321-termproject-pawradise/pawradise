@@ -23,3 +23,13 @@ export async function getAnimalSafe(animalId) {
     return null
   }
 }
+
+// US-14 (FR-10): a Shelter Owner sees the applications for the animals of their own shelter.
+// Optional filters from listApplications in api/openapi.yaml: status, animalId.
+export function listShelterApplications({ status, animalId } = {}) {
+  const params = new URLSearchParams()
+  if (status) params.set('status', status)
+  if (animalId) params.set('animalId', String(animalId))
+  const query = params.toString()
+  return apiRequest(query ? `/applications?${query}` : '/applications')
+}
