@@ -13,11 +13,14 @@ import LoginPage from './pages/LoginPage'
 import Placeholder from './pages/Placeholder'
 import ApplicationDetail from './pages/applications/ApplicationDetail'
 import MyApplications from './pages/applications/MyApplications'
+import ShelterRequestReview from './pages/admin/ShelterRequestReview'
+import ShelterRequests from './pages/admin/ShelterRequests'
 import RegisterPage from './pages/RegisterPage'
 import AnimalManagement from './pages/shelter/AnimalManagement'
 import AnimalStatusHistory from './pages/shelter/AnimalStatusHistory'
 import ApplicationManagement from './pages/shelter/ApplicationManagement'
 import Handover from './pages/shelter/Handover'
+import ShelterProfile from './pages/shelter/ShelterProfile'
 
 const page = (title) => <Placeholder title={title} />
 
@@ -45,7 +48,7 @@ export default function App() {
         <Route path="/my-applications/:applicationId" element={<ApplicationDetail />} />
 
         {/* Shelter Owner */}
-        <Route path="/shelter/profile" element={page('8 – Shelter Profile')} />
+        <Route path="/shelter/profile" element={<ShelterProfile />} />
         <Route path="/shelter/animals" element={<AnimalManagement />} />
         <Route path="/shelter/animals/new" element={<AddAnimalPage />} />
         <Route path="/shelter/animals/:animalId/edit" element={<EditAnimalPage />} />
@@ -56,8 +59,8 @@ export default function App() {
 
         {/* Admin */}
         <Route path="/admin/users" element={page('16 – User Management')} />
-        <Route path="/admin/shelter-requests" element={page('17 – Shelter Registration Requests')} />
-        <Route path="/admin/shelter-requests/:shelterId" element={page('18 – Shelter Registration Review')} />
+        <Route path="/admin/shelter-requests" element={<ShelterRequests />} />
+        <Route path="/admin/shelter-requests/:shelterId" element={<ShelterRequestReview />} />
       </Route>
 
       <Route path="/error/:code" element={<ErrorPage />} />
