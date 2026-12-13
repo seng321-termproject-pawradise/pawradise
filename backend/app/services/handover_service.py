@@ -29,15 +29,21 @@ def record_handover(db: Session, shelter: ShelterProfile, user: User, animal_id:
         if animal.shelter_id != shelter.id:
             raise Forbidden("You can only record the handover of your own animals.")
 
+        # A Reserved animal always has exactly one Approved application (BR-02). Without one
+        # there is nothing to hand over, and we would not know which adopter to lock (K20).
         approved = handover_repository.find_approved_application(db, animal_id)
-        if approved is not None:
-            user_repository.get_for_update(db, approved.adopter_id)
+        if approved is None:
+            raise Conflict(NOT_RESERVED)
+        adopter_id = approved.adopter_id
+        user_repository.get_for_update(db, adopter_id)
         animal = application_repository.lock_animal(db, animal_id)
 
         if animal.status != AnimalStatus.RESERVED:
             raise Conflict(NOT_RESERVED)
         approved = handover_repository.find_approved_application(db, animal_id, lock=True)
-        if approved is None:
+        # The locked re-read (K21) must still find the adopter we locked first; otherwise the
+        # state changed while we waited, and the K20 lock order would not hold.
+        if approved is None or approved.adopter_id != adopter_id:
             raise Conflict(NOT_RESERVED)
 
         history_repository.record_animal_change(

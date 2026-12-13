@@ -1,0 +1,185 @@
+.animal-form-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.animal-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.animal-form-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.animal-form-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.animal-form-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .animal-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.animal-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.animal-card-title {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.animal-fields-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.animal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.animal-field-full {
+  grid-column: 1 / -1;
+}
+
+.animal-field label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+.animal-input,
+.animal-select,
+.animal-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.925rem;
+  color: #111827;
+  background-color: #ffffff;
+}
+
+.animal-input:focus,
+.animal-select:focus,
+.animal-textarea:focus {
+  outline: none;
+  border-color: #16a34a;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.15);
+}
+
+.animal-input-error {
+  border-color: #dc2626 !important;
+}
+
+.animal-field-error {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: #dc2626;
+}
+
+.animal-alert-error {
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.animal-url-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.animal-url-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.animal-url-input-wrap {
+  flex: 1;
+}
+
+.animal-btn-secondary {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #d1d5db;
+  background: #f9fafb;
+  color: #374151;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.animal-btn-secondary:hover {
+  background: #f3f4f6;
+}
+
+.animal-btn-remove {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.animal-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.animal-btn-primary {
+  padding: 0.65rem 1.35rem;
+  border: none;
+  border-radius: 8px;
+  background-color: #16a34a;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.animal-btn-primary:hover {
+  background-color: #15803d;
+}
+
+.animal-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
