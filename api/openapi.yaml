@@ -169,8 +169,12 @@ paths:
       operationId: listAnimals
       summary: List and filter animals (FR-13, FR-14)
       description: >
-        Returns animal listings. By default only animals with status
-        Available are returned. Animals can be filtered by species and age.
+        Returns animal listings, filtered by species (case-insensitive),
+        age (inclusive) and status. Which animals are returned depends on
+        the role (decision K22). Adopter: only Available animals; any other
+        status value returns 403. Shelter Owner: only the animals of their
+        own Approved shelter (403 otherwise); all statuses unless status is
+        given. Admin: all animals; all statuses unless status is given.
       parameters:
         - in: query
           name: species
@@ -225,6 +229,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 
     post:
       tags: [Animals]
