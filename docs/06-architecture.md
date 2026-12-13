@@ -91,19 +91,25 @@ Dependencies point downwards only: Router → Service → Repository.
 
 **Decision.** MySQL with the InnoDB engine (transactions, row-level locks, foreign keys) is used. The approval transaction:
 
-1. Locks the animal row with `SELECT … FOR UPDATE`.
-2. Locks the adopter's user row with `SELECT … FOR UPDATE`.
-3. Re-checks the animal status, the required documents and the BR-08 count **after** the locks are acquired.
-4. Updates the application and the animal, auto-rejects competing Pending applications and writes the status history.
-5. Commits.
+1. Locks the `users` rows of the applicant and of every adopter with a Pending application for the same animal, in ascending ID order, with `SELECT … FOR UPDATE`.
+2. Locks the animal row with `SELECT … FOR UPDATE`.
+3. Locks the application row with `SELECT … FOR UPDATE`.
+4. Re-checks the application status, the animal status, the required documents and the BR-08 count **after** the locks are acquired. Every re-check uses a locking read (`FOR UPDATE` or `FOR SHARE`).
+5. Updates the application and the animal, auto-rejects competing Pending applications (locked in ascending ID order) and writes the status history.
+6. Commits.
 
-Locks are always taken in the same order (animal, then adopter) to avoid deadlocks. A request that finds the animal no longer Available returns 409; a request that finds the limit reached returns 422.
+All state-changing operations take locks in the same order, **users → animals → applications** (decision K20), to avoid deadlocks. A request that finds the application no longer Pending or the animal no longer Available returns 409; a request that finds a required document missing or the limit reached returns 422.
+
+Two details were found by the MySQL concurrency tests (#99) and are part of the decision:
+
+- *Foreign-key locks (K20).* When an application's status changes, InnoDB checks the `adopter_id` foreign key and takes a shared lock on that adopter's `users` row. The approval rejects the other Pending applications of the animal, so it touches the rows of several adopters. If these adopters were locked only implicitly, after the animal, two concurrent approvals for the same animal deadlocked. The approval therefore locks all of these adopters explicitly, before the animal. Every other operation that changes an application's status (reject, withdraw, ban) also locks the adopter first.
+- *Locking reads after locking (K21).* MySQL's default isolation level is REPEATABLE READ: a plain `SELECT` inside a transaction can return the snapshot taken before the request waited for its locks. The BR-08 count therefore uses `SELECT … FOR SHARE`, which always reads the latest committed rows. With a plain `SELECT`, two concurrent approvals for the same adopter could both pass the limit check.
 
 **Alternatives considered.**
 - *Optimistic locking* (version column, retry on conflict): rejected because the adopter-limit check involves several rows and would need more complex retry logic.
 - *SERIALIZABLE isolation for all transactions*: rejected because it increases lock contention and deadlocks for ordinary read operations.
 
-**Consequences.** Concurrent approvals for the same animal or the same adopter are serialized; others run in parallel. The behaviour must be verified by the concurrency tests defined in NFR-08.
+**Consequences.** Concurrent approvals for the same animal or the same adopter are serialized; others run in parallel. An approval also waits for any concurrent operation on one of the competing adopters (for example a ban), which is acceptable because these operations are short. The behaviour is verified by the MySQL concurrency tests of NFR-08 (`backend/tests/test_approval_quota_mysql.py`): concurrent approvals for the same animal (exactly one 200, the others 409, no deadlock) and for the same adopter at the BR-08 limit (exactly one 200, the other 422). The unit tests use SQLite, which does not support row locks, so these tests run against MySQL.
 
 ### ADR-05: JWT Authentication and bcrypt Password Hashing
 
@@ -691,13 +697,20 @@ sequenceDiagram
     participant DB as MySQL
 
     SO->>R: POST /applications/{id}/approve
-    Note over R: Security Dependencies: role SHELTER_OWNER,<br/>shelter Approved (K2), owns the animal
+    Note over R: Security Dependencies: role SHELTER_OWNER,<br/>shelter Approved (K2)
     R->>AS: approve(applicationId, currentUser)
     AS->>RP: BEGIN transaction
+    AS->>RP: Lock adopters: applicant and all adopters<br/>with a Pending application for the animal (K20)
+    RP->>DB: SELECT … FROM users WHERE id IN (…) ORDER BY id FOR UPDATE
     AS->>RP: Lock animal row
     RP->>DB: SELECT … FROM animals WHERE id = ? FOR UPDATE
-    AS->>RP: Lock adopter row
-    RP->>DB: SELECT … FROM users WHERE id = ? FOR UPDATE
+    alt Animal belongs to another shelter
+        AS->>RP: ROLLBACK
+        AS-->>R: Forbidden
+        R-->>SO: 403 Forbidden
+    end
+    AS->>RP: Lock application row
+    RP->>DB: SELECT … FROM applications WHERE id = ? FOR UPDATE
     AS->>AS: Re-check: application Pending, animal Available
     alt Animal no longer Available or application not Pending
         AS->>RP: ROLLBACK
@@ -706,13 +719,15 @@ sequenceDiagram
     end
     AS->>AS: Check required documents (BR-05, BR-06)
     AS->>RP: Count adopter's Approved applications<br/>whose animal is Reserved or Adopted (BR-08)
+    RP->>DB: SELECT COUNT(…) … FOR SHARE (locking read, K21)
     alt Documents missing or limit of three reached
         AS->>RP: ROLLBACK
         AS-->>R: Unprocessable
         R-->>SO: 422 Unprocessable Content
     end
     AS->>RP: Application → Approved, animal → Reserved
-    AS->>RP: Other Pending applications for the animal → Rejected (BR-02)
+    AS->>RP: Lock other Pending applications for the animal (ascending ID)
+    AS->>RP: Other Pending applications → Rejected (FR-19, BR-02)
     AS->>HS: Record all status changes (BR-09)
     HS->>RP: INSERT history rows
     AS->>RP: COMMIT (locks released)
@@ -720,8 +735,9 @@ sequenceDiagram
     R-->>SO: 200 OK
 ```
 
-- The animal row is locked first, then the adopter row; all transactions use this order to avoid deadlocks.
-- All checks are repeated **after** the locks are acquired. A second request for the same animal waits for the first one and then returns 409; a concurrent approval for another animal of the same adopter waits for the adopter lock and then returns 422 if the limit is reached.
+- Locks follow the common order of K20: `users` rows first (in ascending ID order), then the animal, then the applications. The competing adopters are locked too, because rejecting their applications makes InnoDB lock their `users` rows through the foreign key; locking them first prevents deadlocks between concurrent approvals of the same animal (ADR-04).
+- All checks are repeated **after** the locks are acquired, with locking reads (K21). A second request for the same animal waits for the first one and then returns 409; a concurrent approval for another animal of the same adopter waits for the adopter lock and then returns 422 if the limit is reached.
+- The shelter-ownership check (403) is done after the animal row is locked, because the animal's shelter is only known from that row.
 - The status changes and their history records are committed together or not at all.
 
 ### 8.3 Ban an Adopter

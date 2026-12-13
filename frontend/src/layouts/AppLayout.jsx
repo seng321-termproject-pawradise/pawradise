@@ -17,6 +17,7 @@ const MENU = {
     ADMIN: [
         { to: '/admin/users', label: 'User Management' },
         { to: '/admin/shelter-requests', label: 'Shelter Requests' },
+        { to: '/shelter/animals', label: 'Animals' }, // K25
     ],
 }
 

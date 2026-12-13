@@ -15,7 +15,7 @@ const protectedAppPaths = appPaths.filter((path) => !PUBLIC_PATHS.includes(path)
 const tablePaths = ROUTE_ACCESS.map((entry) => entry.path)
 
 // Expected access, written separately from the table. Source: docs/09-ui-ux.md, Section 5.
-// /animals, /animals/:animalId and /shelter/animals follow the temporary rules (see T4).
+// /animals and /animals/:animalId follow the temporary rule V2 (see T4). Screens 9 and 14: K25.
 const EXPECTED_ACCESS = {
   '/animals': [ADOPTER],
   '/animals/:animalId': [ADOPTER],
@@ -23,12 +23,12 @@ const EXPECTED_ACCESS = {
   '/my-applications': [ADOPTER],
   '/my-applications/:applicationId': [ADOPTER],
   '/shelter/profile': [SHELTER_OWNER],
-  '/shelter/animals': [SHELTER_OWNER],
+  '/shelter/animals': [SHELTER_OWNER, ADMIN],
   '/shelter/animals/new': [SHELTER_OWNER],
   '/shelter/animals/:animalId/edit': [SHELTER_OWNER],
   '/shelter/applications': [SHELTER_OWNER],
   '/shelter/applications/:applicationId': [SHELTER_OWNER],
-  '/shelter/animals/:animalId/history': [SHELTER_OWNER],
+  '/shelter/animals/:animalId/history': [SHELTER_OWNER, ADMIN],
   '/shelter/animals/:animalId/handover': [SHELTER_OWNER],
   '/admin/users': [ADMIN],
   '/admin/shelter-requests': [ADMIN],
@@ -123,9 +123,13 @@ describe('T3 – allowed and denied access per role', () => {
 })
 
 describe('T4 – TEMPORARY – pending PO decision (most restrictive until confirmed)', () => {
-  test('V1: ADMIN cannot open Screen 9 (/shelter/animals)', () => {
-    assert.equal(canAccess('/shelter/animals', ADMIN), false)
-    assert.equal(canAccess('/shelter/animals', SHELTER_OWNER), true)
+  test('K25 (V1 decided): ADMIN opens Screens 9 and 14, but not Screens 10, 11 and 15', () => {
+    assert.equal(canAccess('/shelter/animals', ADMIN), true)
+    assert.equal(canAccess('/shelter/animals/7/history', ADMIN), true)
+    assert.equal(canAccess('/shelter/animals/new', ADMIN), false)
+    assert.equal(canAccess('/shelter/animals/7/edit', ADMIN), false)
+    assert.equal(canAccess('/shelter/animals/7/handover', ADMIN), false)
+    assert.equal(canAccess('/shelter/animals', ADOPTER), false)
   })
 
   test('V2: SHELTER_OWNER cannot open Screen 3 (/animals)', () => {
@@ -138,12 +142,11 @@ describe('T4 – TEMPORARY – pending PO decision (most restrictive until confi
     assert.equal(canAccess('/animals/7', ADOPTER), true)
   })
 
-  test('only the three temporary entries are marked as pending PO decisions', () => {
+  test('only the two V2 entries are still marked as pending PO decisions', () => {
     const pending = ROUTE_ACCESS.filter((entry) => entry.pendingPoDecision).map((entry) => [entry.path, entry.pendingPoDecision])
     assert.deepEqual(pending, [
       ['/animals', 'V2'],
       ['/animals/:animalId', 'V2'],
-      ['/shelter/animals', 'V1'],
     ])
   })
 })

@@ -12,9 +12,18 @@ import ErrorPage from './pages/errors/ErrorPage'
 import NotFoundPage from './pages/errors/NotFoundPage'
 import LoginPage from './pages/LoginPage'
 import Placeholder from './pages/Placeholder'
+import ApplicationDetail from './pages/applications/ApplicationDetail'
+import MyApplications from './pages/applications/MyApplications'
+import ShelterRequestReview from './pages/admin/ShelterRequestReview'
+import ShelterRequests from './pages/admin/ShelterRequests'
 import RegisterPage from './pages/RegisterPage'
+import AnimalManagement from './pages/shelter/AnimalManagement'
 import AnimalStatusHistory from './pages/shelter/AnimalStatusHistory'
+import ApplicationManagement from './pages/shelter/ApplicationManagement'
 import Handover from './pages/shelter/Handover'
+import ShelterProfile from './pages/shelter/ShelterProfile'
+import UserManagement from './pages/admin/UserManagement'
+import ApplicationReview from './pages/shelter/ApplicationReview'
 
 const page = (title) => <Placeholder title={title} />
 
@@ -38,23 +47,23 @@ export default function App() {
         <Route path="/animals" element={page('3 – Animal Listing')} />
         <Route path="/animals/:animalId" element={<AnimalDetailPage />} />
         <Route path="/animals/:animalId/apply" element={<AdoptionApplicationPage />} />
-        <Route path="/my-applications" element={page('6 – My Applications')} />
-        <Route path="/my-applications/:applicationId" element={page('7 – Application Detail')} />
+        <Route path="/my-applications" element={<MyApplications />} />
+        <Route path="/my-applications/:applicationId" element={<ApplicationDetail />} />
 
         {/* Shelter Owner */}
-        <Route path="/shelter/profile" element={page('8 – Shelter Profile')} />
-        <Route path="/shelter/animals" element={page('9 – Animal Management')} />
+        <Route path="/shelter/profile" element={<ShelterProfile />} />
+        <Route path="/shelter/animals" element={<AnimalManagement />} />
         <Route path="/shelter/animals/new" element={<AddAnimalPage />} />
         <Route path="/shelter/animals/:animalId/edit" element={<EditAnimalPage />} />
-        <Route path="/shelter/applications" element={page('12 – Application Management')} />
-        <Route path="/shelter/applications/:applicationId" element={page('13 – Application Review')} />
+        <Route path="/shelter/applications" element={<ApplicationManagement />} />
+        <Route path="/shelter/applications/:applicationId" element={<ApplicationReview />} />
         <Route path="/shelter/animals/:animalId/history" element={<AnimalStatusHistory />} />
         <Route path="/shelter/animals/:animalId/handover" element={<Handover />} />
 
         {/* Admin */}
-        <Route path="/admin/users" element={page('16 – User Management')} />
-        <Route path="/admin/shelter-requests" element={page('17 – Shelter Registration Requests')} />
-        <Route path="/admin/shelter-requests/:shelterId" element={page('18 – Shelter Registration Review')} />
+        <Route path="/admin/users" element={<UserManagement />} />
+        <Route path="/admin/shelter-requests" element={<ShelterRequests />} />
+        <Route path="/admin/shelter-requests/:shelterId" element={<ShelterRequestReview />} />
       </Route>
 
       <Route path="/error/:code" element={<ErrorPage />} />
