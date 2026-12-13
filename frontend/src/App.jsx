@@ -14,12 +14,12 @@ import Placeholder from './pages/Placeholder'
 import ApplicationDetail from './pages/applications/ApplicationDetail'
 import MyApplications from './pages/applications/MyApplications'
 import ShelterProfile from './pages/shelter/ShelterProfile'
-import ApplicationReview from './pages/shelter/ApplicationReview'
 import ShelterRequestReview from './pages/admin/ShelterRequestReview'
 import ShelterRequests from './pages/admin/ShelterRequests'
 import RegisterPage from './pages/RegisterPage'
 import AnimalStatusHistory from './pages/shelter/AnimalStatusHistory'
 import Handover from './pages/shelter/Handover'
+import ApplicationReview from './pages/shelter/ApplicationReview'
 
 const page = (title) => <Placeholder title={title} />
 
