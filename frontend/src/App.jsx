@@ -1,10 +1,15 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 
+import HomeRedirect from './auth/HomeRedirect'
+import RequireAuth from './auth/RequireAuth'
+import RequireRole from './auth/RequireRole'
 import AppLayout from './layouts/AppLayout'
 import AddAnimalPage from './pages/AddAnimalPage'
+import AnimalDetailPage from './pages/AnimalDetailPage'
 import EditAnimalPage from './pages/EditAnimalPage'
 import ErrorPage from './pages/errors/ErrorPage'
 import NotFoundPage from './pages/errors/NotFoundPage'
+import LoginPage from './pages/LoginPage'
 import Placeholder from './pages/Placeholder'
 import ApplicationDetail from './pages/applications/ApplicationDetail'
 import MyApplications from './pages/applications/MyApplications'
@@ -12,25 +17,31 @@ import ShelterProfile from './pages/shelter/ShelterProfile'
 import ApplicationReview from './pages/shelter/ApplicationReview'
 import ShelterRequestReview from './pages/admin/ShelterRequestReview'
 import ShelterRequests from './pages/admin/ShelterRequests'
+import RegisterPage from './pages/RegisterPage'
 import AnimalStatusHistory from './pages/shelter/AnimalStatusHistory'
-
-// Temporary until login is implemented (US-01): set in the browser console with
-// localStorage.setItem('pawradise_role', 'ADMIN') and reload.
-const role = localStorage.getItem('pawradise_role') ?? 'ADOPTER'
+import Handover from './pages/shelter/Handover'
 
 const page = (title) => <Placeholder title={title} />
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
-      <Route path="/login" element={page('1 – Login')} />
-      <Route path="/register" element={page('2 – Register')} />
+      <Route path="/" element={<HomeRedirect />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
 
-      <Route element={<AppLayout role={role} />}>
+      <Route
+        element={
+          <RequireAuth>
+            <RequireRole>
+              <AppLayout />
+            </RequireRole>
+          </RequireAuth>
+        }
+      >
         {/* Adopter */}
         <Route path="/animals" element={page('3 – Animal Listing')} />
-        <Route path="/animals/:animalId" element={page('4 – Animal Detail')} />
+        <Route path="/animals/:animalId" element={<AnimalDetailPage />} />
         <Route path="/animals/:animalId/apply" element={page('5 – Adoption Application Form')} />
         <Route path="/my-applications" element={<MyApplications />} />
         <Route path="/my-applications/:applicationId" element={<ApplicationDetail />} />
@@ -43,7 +54,7 @@ export default function App() {
         <Route path="/shelter/applications" element={page('12 – Application Management')} />
         <Route path="/shelter/applications/:applicationId" element={<ApplicationReview />} />
         <Route path="/shelter/animals/:animalId/history" element={<AnimalStatusHistory />} />
-        <Route path="/shelter/animals/:animalId/handover" element={page('15 – Handover')} />
+        <Route path="/shelter/animals/:animalId/handover" element={<Handover />} />
 
         {/* Admin */}
         <Route path="/admin/users" element={page('16 – User Management')} />
