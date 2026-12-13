@@ -89,3 +89,22 @@ def count_reserved_or_adopted(db: Session, adopter_id: int) -> int:
         .with_for_update(read=True)
     )
     return db.scalar(statement) or 0
+
+
+def has_pending_application(db: Session, adopter_id: int, animal_id: int) -> bool:
+    """K23: does the adopter already have a Pending application for this animal?
+
+    A locking read (FOR SHARE, K21): the plain snapshot could miss an application that a
+    concurrent request of the same adopter committed while this request waited for the lock.
+    """
+    statement = (
+        select(Application.id)
+        .where(
+            Application.adopter_id == adopter_id,
+            Application.animal_id == animal_id,
+            Application.status == ApplicationStatus.PENDING,
+        )
+        .limit(1)
+        .with_for_update(read=True)
+    )
+    return db.scalar(statement) is not None
