@@ -351,3 +351,78 @@ body {
   justify-content: flex-start;
   margin-top: 24px;
 }
+/* Responsive layout (NFR-07, #145): no page-level horizontal scrolling at 360 px.
+   - flex children may shrink below their content width (min-width: 0)
+   - wide tables scroll inside their card instead of widening the page
+   - below 768 px the sidebar becomes a horizontal menu above the content
+   - below 600 px the two-column detail grid becomes one column */
+.content {
+  min-width: 0;
+}
+
+.card {
+  overflow-x: auto;
+}
+
+.table .btn {
+  white-space: nowrap;
+}
+
+.dialog {
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+@media (max-width: 767px) {
+  .topbar {
+    height: auto;
+    min-height: 56px;
+    padding: 8px 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .workspace {
+    flex-direction: column;
+    min-height: auto;
+  }
+
+  .sidebar {
+    width: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 8px 12px;
+    gap: 4px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-item {
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    white-space: nowrap;
+  }
+
+  .content {
+    padding: 20px 16px;
+  }
+
+  .page-header,
+  .page-header-row {
+    flex-wrap: wrap;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .dialog {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 599px) {
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
