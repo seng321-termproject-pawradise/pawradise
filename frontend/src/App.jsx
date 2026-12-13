@@ -7,11 +7,11 @@ import AppLayout from './layouts/AppLayout'
 import AddAnimalPage from './pages/AddAnimalPage'
 import AdoptionApplicationPage from './pages/AdoptionApplicationPage'
 import AnimalDetailPage from './pages/AnimalDetailPage'
+import AnimalListingPage from './pages/AnimalListingPage'
 import EditAnimalPage from './pages/EditAnimalPage'
 import ErrorPage from './pages/errors/ErrorPage'
 import NotFoundPage from './pages/errors/NotFoundPage'
 import LoginPage from './pages/LoginPage'
-import Placeholder from './pages/Placeholder'
 import ApplicationDetail from './pages/applications/ApplicationDetail'
 import MyApplications from './pages/applications/MyApplications'
 import ShelterRequestReview from './pages/admin/ShelterRequestReview'
@@ -24,8 +24,6 @@ import Handover from './pages/shelter/Handover'
 import ShelterProfile from './pages/shelter/ShelterProfile'
 import UserManagement from './pages/admin/UserManagement'
 import ApplicationReview from './pages/shelter/ApplicationReview'
-
-const page = (title) => <Placeholder title={title} />
 
 export default function App() {
   return (
@@ -44,7 +42,7 @@ export default function App() {
         }
       >
         {/* Adopter */}
-        <Route path="/animals" element={page('3 – Animal Listing')} />
+        <Route path="/animals" element={<AnimalListingPage />} />
         <Route path="/animals/:animalId" element={<AnimalDetailPage />} />
         <Route path="/animals/:animalId/apply" element={<AdoptionApplicationPage />} />
         <Route path="/my-applications" element={<MyApplications />} />
