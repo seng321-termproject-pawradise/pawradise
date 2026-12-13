@@ -13,7 +13,12 @@ from app.core.deps import (
 from app.models import ShelterProfile, User
 from app.models.enums import ApplicationStatus, UserRole
 from app.repositories import application_repository
-from app.schemas.application import ApplicationDetailOut, ApplicationOut, ApprovalResult, NewApplication
+from app.schemas.application import (
+    ApplicationDetailOut,
+    ApplicationOut,
+    ApprovalResult,
+    NewApplication,
+)
 from app.services import application_service, application_tracking_service
 
 router = APIRouter(prefix="/api/applications", tags=["Applications"])
