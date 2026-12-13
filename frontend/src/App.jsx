@@ -14,6 +14,7 @@ import Placeholder from './pages/Placeholder'
 import ApplicationDetail from './pages/applications/ApplicationDetail'
 import MyApplications from './pages/applications/MyApplications'
 import RegisterPage from './pages/RegisterPage'
+import AnimalManagement from './pages/shelter/AnimalManagement'
 import AnimalStatusHistory from './pages/shelter/AnimalStatusHistory'
 import ApplicationManagement from './pages/shelter/ApplicationManagement'
 import Handover from './pages/shelter/Handover'
@@ -45,7 +46,7 @@ export default function App() {
 
         {/* Shelter Owner */}
         <Route path="/shelter/profile" element={page('8 – Shelter Profile')} />
-        <Route path="/shelter/animals" element={page('9 – Animal Management')} />
+        <Route path="/shelter/animals" element={<AnimalManagement />} />
         <Route path="/shelter/animals/new" element={<AddAnimalPage />} />
         <Route path="/shelter/animals/:animalId/edit" element={<EditAnimalPage />} />
         <Route path="/shelter/applications" element={<ApplicationManagement />} />
