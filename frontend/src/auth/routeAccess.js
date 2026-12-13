@@ -22,15 +22,13 @@ export const ROUTE_ACCESS = Object.freeze([
 
   // Shelter Owner
   { path: '/shelter/profile', roles: [SHELTER_OWNER] }, // Screen 8
-  // TEMPORARY – pending PO decision (V1): docs/09-ui-ux.md describes Screen 9 as shared with
-  // Admin, but Admin access is denied (most restrictive) until the Product Owner confirms.
-  // Not a final product requirement.
-  { path: '/shelter/animals', roles: [SHELTER_OWNER], pendingPoDecision: 'V1' }, // Screen 9
+  // K25 (Product Owner, V1): Admin uses Screen 9 too, with Archive and History (Screen 14) only.
+  { path: '/shelter/animals', roles: [SHELTER_OWNER, ADMIN] }, // Screen 9
   { path: '/shelter/animals/new', roles: [SHELTER_OWNER] }, // Screen 10
   { path: '/shelter/animals/:animalId/edit', roles: [SHELTER_OWNER] }, // Screen 11
   { path: '/shelter/applications', roles: [SHELTER_OWNER] }, // Screen 12
   { path: '/shelter/applications/:applicationId', roles: [SHELTER_OWNER] }, // Screen 13
-  { path: '/shelter/animals/:animalId/history', roles: [SHELTER_OWNER] }, // Screen 14
+  { path: '/shelter/animals/:animalId/history', roles: [SHELTER_OWNER, ADMIN] }, // Screen 14 (K25)
   { path: '/shelter/animals/:animalId/handover', roles: [SHELTER_OWNER] }, // Screen 15
 
   // Admin
