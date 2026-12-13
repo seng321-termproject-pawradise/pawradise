@@ -1,0 +1,280 @@
+/* Screen 2 – Register. Values from Figma ("2 – Register": card 760, fields 480, options 336 × 75).
+   Existing index.css variables are used; the global .topbar/.logo classes are reused unchanged.
+   Figma border/control #6d7b70 and action/hover #24543a have no variable in index.css. */
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 16px;
+  background: var(--border);
+}
+
+.pageTitle {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 68px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 36px 36px;
+  background: #fff;
+  border: 1px solid #6d7b70; /* Figma border/control */
+  border-radius: 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+
+.error {
+  padding: 12px 16px;
+  border: 1px solid var(--danger);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.accountTypes {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 75px;
+  padding: 17px 18px;
+  border: 1px solid #6d7b70; /* Figma border/control */
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+/* Selected card: darker outline and the canvas tint (no layout shift). */
+.option:has(.optionInput:checked) {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+  background: var(--bg);
+}
+
+.option:has(.optionInput:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The radio stays in the accessibility tree and keyboard order; the card shows the state. */
+.optionInput {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.optionTitle {
+  font-size: 16px;
+  line-height: 19px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.optionDescription {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 480px;
+}
+
+.label {
+  padding: 0;
+  font-size: 14px;
+  line-height: 17px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid #6d7b70; /* Figma border/control */
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.fieldError {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.field .fieldError {
+  margin: 0;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--text-secondary);
+}
+
+.submit {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.submit:hover:not(:disabled) {
+  background: #24543a; /* Figma action/hover */
+}
+
+.submit:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.submit:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.prompt {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.promptLink {
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.promptLink:hover,
+.promptLink:focus-visible {
+  text-decoration: underline;
+}
+
+.promptLink:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: 32px 16px;
+  }
+
+  .card {
+    padding: 24px;
+  }
+
+  .title {
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .options {
+    grid-template-columns: 1fr;
+  }
+}
