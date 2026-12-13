@@ -44,8 +44,9 @@ describe('previous page not open to the role -> home page', () => {
   test('Adopter after a Shelter Owner page', () => {
     assert.equal(loginRedirectTarget(ADOPTER, { pathname: '/shelter/animals/3/edit' }), '/animals')
   })
-  test('TEMPORARY pending PO (V1): Admin is not sent to Screen 9', () => {
-    assert.equal(loginRedirectTarget(ADMIN, { pathname: '/shelter/animals' }), '/admin/shelter-requests')
+  test('K25: Admin is sent back to Screen 9, but not to the Shelter Owner-only Screen 10', () => {
+    assert.equal(loginRedirectTarget(ADMIN, { pathname: '/shelter/animals' }), '/shelter/animals')
+    assert.equal(loginRedirectTarget(ADMIN, { pathname: '/shelter/animals/new' }), '/admin/shelter-requests')
   })
   test('TEMPORARY pending PO (V2): Shelter Owner is not sent to Screens 3–4', () => {
     assert.equal(loginRedirectTarget(SHELTER_OWNER, { pathname: '/animals' }), '/shelter/profile')

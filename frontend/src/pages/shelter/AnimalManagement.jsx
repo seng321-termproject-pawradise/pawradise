@@ -2,13 +2,17 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { archiveAnimal, listShelterAnimals } from '../../api/animals'
+import { ROLES } from '../../auth/roles'
+import { useAuth } from '../../auth/useAuth'
 import AnimalStatusBadge from '../../components/AnimalStatusBadge'
 import ErrorBanner from '../../components/errors/ErrorBanner'
 import ErrorState from '../../components/errors/ErrorState'
 import './AnimalManagement.css'
 
 // Screen 9 – Animal Management (docs/assets/ui-ux/screens/09-animal-management.png).
-// "All" sends no status param, so the API returns every status of the shelter's animals (K22).
+// "All" sends no status param, so the API returns every status (K22): a Shelter Owner gets the
+// animals of their own shelter, an Admin gets all animals.
+// K25: an Admin only archives and views the history; Add, Edit and Handover are Shelter Owner actions.
 const TABS = ['All', 'Available', 'Reserved', 'Adopted', 'Archived']
 
 function formatAge(years) {
@@ -16,6 +20,8 @@ function formatAge(years) {
 }
 
 export default function AnimalManagement() {
+  const { user } = useAuth()
+  const isAdmin = user?.role === ROLES.ADMIN
   const [tab, setTab] = useState('All')
   const [reloadCount, setReloadCount] = useState(0)
   // The result of the last request; `key` says which tab and reload it belongs to.
@@ -55,16 +61,22 @@ export default function AnimalManagement() {
   }
 
   if (!loading && loadError) {
-    return <ErrorState error={loadError} backTo="/shelter/profile" backLabel="Go to shelter profile" />
+    return isAdmin ? (
+      <ErrorState error={loadError} backTo="/admin/shelter-requests" backLabel="Go to shelter requests" />
+    ) : (
+      <ErrorState error={loadError} backTo="/shelter/profile" backLabel="Go to shelter profile" />
+    )
   }
 
   return (
     <div className="manage-page">
       <div className="manage-header">
         <h1 className="manage-title">Animal Management</h1>
-        <Link to="/shelter/animals/new" className="manage-button">
-          Add animal
-        </Link>
+        {!isAdmin && (
+          <Link to="/shelter/animals/new" className="manage-button">
+            Add animal
+          </Link>
+        )}
       </div>
 
       <div className="manage-tabs" role="tablist" aria-label="Filter by status">
@@ -123,9 +135,11 @@ export default function AnimalManagement() {
                   </td>
                   <td>
                     <div className="manage-actions">
-                      <Link to={`/shelter/animals/${animal.id}/edit`} className="manage-button-outline">
-                        Edit
-                      </Link>
+                      {!isAdmin && (
+                        <Link to={`/shelter/animals/${animal.id}/edit`} className="manage-button-outline">
+                          Edit
+                        </Link>
+                      )}
                       {animal.status === 'Available' && (
                         <button
                           type="button"
@@ -135,7 +149,7 @@ export default function AnimalManagement() {
                           Archive
                         </button>
                       )}
-                      {animal.status === 'Reserved' && (
+                      {!isAdmin && animal.status === 'Reserved' && (
                         <Link to={`/shelter/animals/${animal.id}/handover`} className="manage-button">
                           Handover
                         </Link>
