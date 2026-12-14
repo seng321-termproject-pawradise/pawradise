@@ -162,6 +162,22 @@ Task assignment and decisions: [`docs/meetings/sprint-2-decision-log.md`](meetin
 | 8 | Sprint 2 Board, Decision Log, and RACI Update | SM | SM | Project board, `docs/meetings/`, `docs/05-team-raci.md` | #57, #60 |
 | 9 | Individual Contributions, Sprint 2 Release, and Submission | SM | SM | `CONTRIBUTIONS.md`, tag `sprint-2` | #67 |
 
+### 5.3 Sprint 3
+
+Task assignment and decisions: [`docs/meetings/sprint-3-decision-log.md`](meetings/sprint-3-decision-log.md).
+
+| # | Deliverable | Accountable | Responsible | Location | Issue / PR |
+|---|---|---|---|---|---|
+| 1 | MVP Scope, Backlog Owner Update, and User Story Issues | PO | PO | `docs/04-backlog.md`, GitHub Issues | – |
+| 2 | Repository Skeleton (FastAPI backend, React frontend) and Authentication | ARCH | ARCH | `backend/`, `frontend/` | #72 |
+| 3 | Backend User Stories (US-01 – US-15) | ARCH | All members (story owners) | `backend/` | – |
+| 4 | Frontend Screens (1–18), Shared Components, and API Client | ARCH | IMPL, ARCH, PO, SM, DEVOPS (screens) | `frontend/` | – |
+| 5 | Test Plan, Test Infrastructure, and Coverage (at least 50 %) | QA | QA, all members (unit tests) | `backend/tests/`, coverage report | – |
+| 6 | CI Pipeline (GitHub Actions) | DEVOPS | DEVOPS | `.github/workflows/` | #73 |
+| 7 | Docker Compose, Admin Seed, and Running System | DEVOPS | DEVOPS | `docker-compose.yml` | #74 |
+| 8 | Sprint 3 Board, Decision Log, and RACI Update | SM | SM | Project board, `docs/meetings/`, `docs/05-team-raci.md` | #75 |
+| 9 | Individual Contributions, Sprint 3 Release, and Submission | SM | SM | `CONTRIBUTIONS.md`, tag `sprint-3` | – |
+
 ## 6. Approval
 
 This document was reviewed and accepted by all team members through its pull request.
@@ -171,3 +187,4 @@ This document was reviewed and accepted by all team members through its pull req
 | 1.0 | 2026-11-03 | Initial team roles and RACI matrix | #17 |
 | 1.1 | 2026-11-19 | Sprint 2 activities and deliverable ownership | #60 |
 | 1.2 | 2026-11-24 | Sprint 2 issue and pull request links, deployment plan location, Figma screen ownership | #69 |
+| 1.3 | 2026-11-29 | Sprint 3 activities and deliverable ownership | #76 |

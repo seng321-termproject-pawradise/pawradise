@@ -1,0 +1,28 @@
+.animal-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.animal-badge-available {
+  color: #2f6848;
+  background: #e8f2eb;
+}
+
+.animal-badge-reserved {
+  color: #1d4ed8;
+  background: #eaf1fd;
+}
+
+.animal-badge-adopted {
+  color: #1f5135;
+  background: #dcebe0;
+}
+
+.animal-badge-archived {
+  color: #667085;
+  background: #f0f1f2;
+}

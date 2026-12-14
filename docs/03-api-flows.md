@@ -121,7 +121,7 @@ sequenceDiagram
 
     S->>API: POST /applications/{applicationId}/approve
     API->>DB: BEGIN TRANSACTION
-    API->>DB: Lock the animal row, then the adopter row
+    API->>DB: Lock the adopter rows (applicant and competing adopters), then the animal, then the application (K20)
     alt Application not found
         API->>DB: ROLLBACK
         API-->>S: 404 Not Found
@@ -188,7 +188,7 @@ Only one approval succeeds for the same animal.
 
 **Adoption limit under concurrency (BR-08, Scenario 6).** Locking the animal row is not enough for the adoption limit. If an adopter already has two animals in Reserved or Adopted status and two approvals for two *different* animals of the same adopter run at the same time, each transaction locks a different animal row. Both could count "two animals" and both could succeed, giving the adopter four Reserved or Adopted animals.
 
-Therefore the approval transaction must also serialize approvals **per adopter**, for example by locking the adopter's row (`SELECT ... FOR UPDATE`) before counting the adopter's animals, or by an equivalent concurrency control chosen by the implementation team. Locks should always be taken in the same order (animal first, then adopter) to avoid deadlocks. The second transaction then counts the animals after the first one has committed and returns 422 if the limit is reached.
+Therefore the approval transaction must also serialize approvals **per adopter**, for example by locking the adopter's row (`SELECT ... FOR UPDATE`) before counting the adopter's animals, or by an equivalent concurrency control chosen by the implementation team. Locks are always taken in the same order (adopter rows first, then the animal, then the application; decision K20 and ADR-04) to avoid deadlocks. The second transaction then counts the animals after the first one has committed and returns 422 if the limit is reached.
 
 Implementation notes:
 
