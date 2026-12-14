@@ -7,14 +7,25 @@
 | Project | Pawradise – Animal Shelter & Adoption System |
 | Repository | https://github.com/seng321-termproject-pawradise/pawradise |
 | Project Board | https://github.com/orgs/seng321-termproject-pawradise/projects/2 |
-| Releases | `sprint-1`, `sprint-2` |
+| Releases | `sprint-1`, `sprint-2`, `sprint-3` |
 | Figma | [Pawradise – Figma file](https://www.figma.com/design/YkGpE92LK1feJznGD0ni8T/pawradise) |
-| Status as of | 2026-11-24 |
+| Status as of | 2026-12-13 |
 
 Every member works with an individual GitHub account. All work below is traceable through issues, pull requests, reviews, and commits.
 Roles and the RACI matrix are defined in [`docs/05-team-raci.md`](docs/05-team-raci.md).
 
 Pull requests without a note are merged into `develop`. Pull requests listed as *submitted (not merged)* were open at the record date of the sprint.
+
+## Sprint 3 Summary
+
+| Name | Role | PRs Merged | PRs Submitted (not merged) | PRs Reviewed | Screens Implemented |
+|---|---|---|---|---|---|
+| İlayda Erşin | Product Owner | #86, #103, #104, #142 | – | #123, #126 | 10, 11 |
+| Şevval Sıla Çelik | Scrum Master | #76, #91, #92, #102, #106, #109, #115, #132, #144, #148, #150, #154 | – | #86, #110, #117, #119, #123, #128, #130, #135, #136, #137, #138 | 6, 7, 8, 12, error screens |
+| Işıl Gültekin | Lead Software Architect | #77, #79, #99, #110, #117, #119, #123, #126, #128, #130, #141 | – | #76, #80, #84, #86, #94, #100, #102, #103, #104, #106, #108, #111, #115, #120, #121, #132, #136, #138, #139, #142, #144, #148, #150, #151 | 13, 16, 17, 18 |
+| Efekan Coşkun | QA Engineer | #94, #100, #108, #111, #147 | – | #79, #99, #102, #109 | – |
+| Aslınur İlay Tekin | DevOps Engineer | #80, #84, #120, #121, #139, #151 | – | #77, #141 | 9, 14, 15 |
+| Fatma Nur Kodak | Implementation Developer | #135, #136, #137, #138 | – | #79, #91, #126 | 1, 2, 3, 4, 5 |
 
 ## Sprint 2 Summary
 
@@ -74,6 +85,23 @@ Pull requests without a note are merged into `develop`. Pull requests listed as 
 - **Issues:** [#55](https://github.com/seng321-termproject-pawradise/pawradise/issues/55), [#39](https://github.com/seng321-termproject-pawradise/pawradise/issues/39), [#40](https://github.com/seng321-termproject-pawradise/pawradise/issues/40)
 - **Merged pull requests:** [#56](https://github.com/seng321-termproject-pawradise/pawradise/pull/56), [#64](https://github.com/seng321-termproject-pawradise/pawradise/pull/64)
 
+### Sprint 3
+
+#### Work Completed
+
+- Confirmed the Sprint 3 MVP scope and updated the story owners in the product backlog (`docs/04-backlog.md`, K12).
+- **US-07:** create and publish an animal listing with image URLs (`POST /animals`) and Screen 10 Add Animal.
+- **US-08 / US-05:** update and archive (soft-delete) an animal listing (`PATCH /animals/{animalId}`, `POST /animals/{animalId}/archive`) and Screen 11 Edit Animal.
+- Aligned Screens 10 and 11 with the Figma layout and the validation rules.
+- Product Owner decisions for Sprint 3: MVP scope, Admin access to Screen 9 for moderation (K25).
+- Reviewed the US-11 animal detail endpoint and the ADR-04 update.
+
+#### Evidence and Links
+
+- **Issues:** [#81](https://github.com/seng321-termproject-pawradise/pawradise/issues/81), [#82](https://github.com/seng321-termproject-pawradise/pawradise/issues/82), [#83](https://github.com/seng321-termproject-pawradise/pawradise/issues/83), [#85](https://github.com/seng321-termproject-pawradise/pawradise/issues/85)
+- **Merged pull requests:** [#86](https://github.com/seng321-termproject-pawradise/pawradise/pull/86), [#103](https://github.com/seng321-termproject-pawradise/pawradise/pull/103), [#104](https://github.com/seng321-termproject-pawradise/pawradise/pull/104), [#142](https://github.com/seng321-termproject-pawradise/pawradise/pull/142)
+- **Reviews:** [#123](https://github.com/seng321-termproject-pawradise/pawradise/pull/123), [#126](https://github.com/seng321-termproject-pawradise/pawradise/pull/126)
+
 #### Commit History
 
 [commits by @ilayda-ersin](https://github.com/seng321-termproject-pawradise/pawradise/commits/develop?author=ilayda-ersin)
@@ -122,6 +150,26 @@ Pull requests without a note are merged into `develop`. Pull requests listed as 
 - **Merged pull requests:** [#60](https://github.com/seng321-termproject-pawradise/pawradise/pull/60), [#69](https://github.com/seng321-termproject-pawradise/pawradise/pull/69)
 - **Reviews:** [#54](https://github.com/seng321-termproject-pawradise/pawradise/pull/54), [#59](https://github.com/seng321-termproject-pawradise/pawradise/pull/59), [#63](https://github.com/seng321-termproject-pawradise/pawradise/pull/63), [#66](https://github.com/seng321-termproject-pawradise/pawradise/pull/66)
 
+### Sprint 3
+
+#### Work Completed
+
+- Recorded the Sprint 3 decisions K10 – K25, the coverage decision and the task assignment (`docs/meetings/sprint-3-decision-log.md`), and added the Sprint 3 activities to the RACI matrix (`docs/05-team-raci.md`, Section 5.3).
+- Ran Sprint 3 on the project board: labels, issue assignments, review and merge tracking, reminders for approved but unmerged pull requests, and the redistribution plan when frontend work fell behind; set the code freeze and the release plan.
+- **US-02 / US-06 (backend):** shelter registration and profile endpoints `POST /shelters`, `GET /shelters/me`, `PATCH /shelters/me` with the K2 (always Pending) and K3 (one profile, no reapplication) rules, the duplicate-owner race mapped to 409, OpenAPI `nullable` fields, and API and service tests.
+- **US-13 (backend):** `GET /applications/{applicationId}` with the status history and `POST /applications/{applicationId}/withdraw` (BR-03, BR-09) following the K20/K21 lock order, with 19 API tests.
+- **Frontend:** Screen 6 My Applications, Screen 7 Application Detail (with the withdraw dialog), Screen 8 Shelter Profile, Screen 12 Application Management (status and animal filters, link to Screen 13), and the shared error screens and components for 401, 403, 404, 409 and 422.
+- Fixed the mobile layout (NFR-07, #145, #153): no page-level horizontal scrolling at 360 px on any screen, including long animal names on the Handover screen.
+- Resolved the merge conflicts of my pull requests with `develop` and kept the CI green.
+- Reviewed the frontend authentication, Screens 3 – 5, 13, 16 – 18, the US-10 and US-12 endpoints and the ADR-04 update.
+- Updated `CONTRIBUTIONS.md` and prepared the `sprint-3` release and the submission.
+
+#### Evidence and Links
+
+- **Issues:** [#75](https://github.com/seng321-termproject-pawradise/pawradise/issues/75), [#88](https://github.com/seng321-termproject-pawradise/pawradise/issues/88), [#89](https://github.com/seng321-termproject-pawradise/pawradise/issues/89), [#90](https://github.com/seng321-termproject-pawradise/pawradise/issues/90), [#101](https://github.com/seng321-termproject-pawradise/pawradise/issues/101), [#105](https://github.com/seng321-termproject-pawradise/pawradise/issues/105), [#131](https://github.com/seng321-termproject-pawradise/pawradise/issues/131), [#143](https://github.com/seng321-termproject-pawradise/pawradise/issues/143), [#145](https://github.com/seng321-termproject-pawradise/pawradise/issues/145), [#149](https://github.com/seng321-termproject-pawradise/pawradise/issues/149), [#152](https://github.com/seng321-termproject-pawradise/pawradise/issues/152), [#153](https://github.com/seng321-termproject-pawradise/pawradise/issues/153)
+- **Merged pull requests:** [#76](https://github.com/seng321-termproject-pawradise/pawradise/pull/76), [#91](https://github.com/seng321-termproject-pawradise/pawradise/pull/91), [#92](https://github.com/seng321-termproject-pawradise/pawradise/pull/92), [#102](https://github.com/seng321-termproject-pawradise/pawradise/pull/102), [#106](https://github.com/seng321-termproject-pawradise/pawradise/pull/106), [#109](https://github.com/seng321-termproject-pawradise/pawradise/pull/109), [#115](https://github.com/seng321-termproject-pawradise/pawradise/pull/115), [#132](https://github.com/seng321-termproject-pawradise/pawradise/pull/132), [#144](https://github.com/seng321-termproject-pawradise/pawradise/pull/144), [#148](https://github.com/seng321-termproject-pawradise/pawradise/pull/148), [#150](https://github.com/seng321-termproject-pawradise/pawradise/pull/150), [#154](https://github.com/seng321-termproject-pawradise/pawradise/pull/154)
+- **Reviews:** [#86](https://github.com/seng321-termproject-pawradise/pawradise/pull/86), [#110](https://github.com/seng321-termproject-pawradise/pawradise/pull/110), [#117](https://github.com/seng321-termproject-pawradise/pawradise/pull/117), [#119](https://github.com/seng321-termproject-pawradise/pawradise/pull/119), [#123](https://github.com/seng321-termproject-pawradise/pawradise/pull/123), [#128](https://github.com/seng321-termproject-pawradise/pawradise/pull/128), [#130](https://github.com/seng321-termproject-pawradise/pawradise/pull/130), [#135](https://github.com/seng321-termproject-pawradise/pawradise/pull/135), [#136](https://github.com/seng321-termproject-pawradise/pawradise/pull/136), [#137](https://github.com/seng321-termproject-pawradise/pawradise/pull/137), [#138](https://github.com/seng321-termproject-pawradise/pawradise/pull/138)
+
 #### Commit History
 
 [commits by @sevvalsilacelik](https://github.com/seng321-termproject-pawradise/pawradise/commits/develop?author=sevvalsilacelik)
@@ -169,6 +217,25 @@ Pull requests without a note are merged into `develop`. Pull requests listed as 
 - **Issues:** [#53](https://github.com/seng321-termproject-pawradise/pawradise/issues/53), [#58](https://github.com/seng321-termproject-pawradise/pawradise/issues/58)
 - **Merged pull requests:** [#54](https://github.com/seng321-termproject-pawradise/pawradise/pull/54), [#59](https://github.com/seng321-termproject-pawradise/pawradise/pull/59), [#63](https://github.com/seng321-termproject-pawradise/pawradise/pull/63)
 - **Reviews:** [#25](https://github.com/seng321-termproject-pawradise/pawradise/pull/25), [#52](https://github.com/seng321-termproject-pawradise/pawradise/pull/52), [#56](https://github.com/seng321-termproject-pawradise/pawradise/pull/56), [#60](https://github.com/seng321-termproject-pawradise/pawradise/pull/60), [#62](https://github.com/seng321-termproject-pawradise/pawradise/pull/62), [#64](https://github.com/seng321-termproject-pawradise/pawradise/pull/64), [#68](https://github.com/seng321-termproject-pawradise/pawradise/pull/68)
+
+### Sprint 3
+
+#### Work Completed
+
+- Repository skeleton: FastAPI backend with the Router → Service → Repository layers, SQLAlchemy models, React frontend (#72).
+- **US-01:** registration, login and logout with JWT and role-based access control.
+- **US-14:** application review, approval with the BR-08 quota check and automatic rejection, and rejection, following the K20/K21 lock order.
+- Found and fixed two concurrency defects with the MySQL concurrency tests: a deadlock caused by InnoDB foreign-key locks and a stale BR-08 count under REPEATABLE READ; defined the lock order K20 (users → animals → applications) and locking reads after locking (K21).
+- **US-10 / US-11 / US-12 (backend):** `GET /animals` with the K22 role rules, `GET /animals/{animalId}` and `POST /applications` with the K23 duplicate check.
+- Frontend Screens 13 Application Review, 16 User Management, 17 Shelter Registration Requests and 18 Shelter Registration Review; coordinated the merge order of the remaining frontend pull requests and resolved their App.jsx conflicts (K24).
+- UTC datetimes in all API responses and the K20 lock order in the handover; updated ADR-04 and the approval sequence (K20, K21).
+- Technical reviews of most backend, CI, Docker and frontend pull requests; proposed decisions K17 – K25.
+
+#### Evidence and Links
+
+- **Issues:** [#72](https://github.com/seng321-termproject-pawradise/pawradise/issues/72), [#78](https://github.com/seng321-termproject-pawradise/pawradise/issues/78), [#98](https://github.com/seng321-termproject-pawradise/pawradise/issues/98), [#107](https://github.com/seng321-termproject-pawradise/pawradise/issues/107), [#116](https://github.com/seng321-termproject-pawradise/pawradise/issues/116), [#118](https://github.com/seng321-termproject-pawradise/pawradise/issues/118), [#122](https://github.com/seng321-termproject-pawradise/pawradise/issues/122), [#125](https://github.com/seng321-termproject-pawradise/pawradise/issues/125), [#127](https://github.com/seng321-termproject-pawradise/pawradise/issues/127), [#129](https://github.com/seng321-termproject-pawradise/pawradise/issues/129), [#140](https://github.com/seng321-termproject-pawradise/pawradise/issues/140)
+- **Merged pull requests:** [#77](https://github.com/seng321-termproject-pawradise/pawradise/pull/77), [#79](https://github.com/seng321-termproject-pawradise/pawradise/pull/79), [#99](https://github.com/seng321-termproject-pawradise/pawradise/pull/99), [#110](https://github.com/seng321-termproject-pawradise/pawradise/pull/110), [#117](https://github.com/seng321-termproject-pawradise/pawradise/pull/117), [#119](https://github.com/seng321-termproject-pawradise/pawradise/pull/119), [#123](https://github.com/seng321-termproject-pawradise/pawradise/pull/123), [#126](https://github.com/seng321-termproject-pawradise/pawradise/pull/126), [#128](https://github.com/seng321-termproject-pawradise/pawradise/pull/128), [#130](https://github.com/seng321-termproject-pawradise/pawradise/pull/130), [#141](https://github.com/seng321-termproject-pawradise/pawradise/pull/141)
+- **Reviews:** [#76](https://github.com/seng321-termproject-pawradise/pawradise/pull/76), [#80](https://github.com/seng321-termproject-pawradise/pawradise/pull/80), [#84](https://github.com/seng321-termproject-pawradise/pawradise/pull/84), [#86](https://github.com/seng321-termproject-pawradise/pawradise/pull/86), [#94](https://github.com/seng321-termproject-pawradise/pawradise/pull/94), [#100](https://github.com/seng321-termproject-pawradise/pawradise/pull/100), [#102](https://github.com/seng321-termproject-pawradise/pawradise/pull/102), [#103](https://github.com/seng321-termproject-pawradise/pawradise/pull/103), [#104](https://github.com/seng321-termproject-pawradise/pawradise/pull/104), [#106](https://github.com/seng321-termproject-pawradise/pawradise/pull/106), [#108](https://github.com/seng321-termproject-pawradise/pawradise/pull/108), [#111](https://github.com/seng321-termproject-pawradise/pawradise/pull/111), [#115](https://github.com/seng321-termproject-pawradise/pawradise/pull/115), [#120](https://github.com/seng321-termproject-pawradise/pawradise/pull/120), [#121](https://github.com/seng321-termproject-pawradise/pawradise/pull/121), [#132](https://github.com/seng321-termproject-pawradise/pawradise/pull/132), [#136](https://github.com/seng321-termproject-pawradise/pawradise/pull/136), [#138](https://github.com/seng321-termproject-pawradise/pawradise/pull/138), [#139](https://github.com/seng321-termproject-pawradise/pawradise/pull/139), [#142](https://github.com/seng321-termproject-pawradise/pawradise/pull/142), [#144](https://github.com/seng321-termproject-pawradise/pawradise/pull/144), [#148](https://github.com/seng321-termproject-pawradise/pawradise/pull/148), [#150](https://github.com/seng321-termproject-pawradise/pawradise/pull/150), [#151](https://github.com/seng321-termproject-pawradise/pawradise/pull/151)
 
 #### Commit History
 
@@ -227,6 +294,21 @@ Contribution record as of 24 November 2026.
 
 Sprint 2 contributions cover documentation, verification planning and static review. No runtime, security, performance, concurrency or deployment test results are claimed. Defined test targets and verification procedures do not represent executed tests.
 
+### Sprint 3
+
+#### Work Completed
+
+- Implemented shelter registration review (US-03), user ban and unban with automatic application rejection (US-04), and the admin user list with role filtering.
+- Reproduced the adoption quota race in [#99](https://github.com/seng321-termproject-pawradise/pawradise/pull/99#issuecomment-7415936130) and expanded the MySQL concurrency checks to 100 runs per approval scenario.
+- Wrote the Sprint 3 QA record ([`docs/11-sprint-3-qa.md`](docs/11-sprint-3-qa.md)): browser scenario matrix, concurrent approval results and coverage, and reported the mobile overflow (#145).
+- Reviewed authentication, application approval, the team decisions and the shelter profile endpoints.
+
+#### Evidence and Links
+
+- **Issues:** [#93](https://github.com/seng321-termproject-pawradise/pawradise/issues/93), [#95](https://github.com/seng321-termproject-pawradise/pawradise/issues/95), [#146](https://github.com/seng321-termproject-pawradise/pawradise/issues/146)
+- **Merged pull requests:** [#94](https://github.com/seng321-termproject-pawradise/pawradise/pull/94), [#100](https://github.com/seng321-termproject-pawradise/pawradise/pull/100), [#108](https://github.com/seng321-termproject-pawradise/pawradise/pull/108), [#111](https://github.com/seng321-termproject-pawradise/pawradise/pull/111), [#147](https://github.com/seng321-termproject-pawradise/pawradise/pull/147)
+- **Reviews:** [#79](https://github.com/seng321-termproject-pawradise/pawradise/pull/79), [#99](https://github.com/seng321-termproject-pawradise/pawradise/pull/99), [#102](https://github.com/seng321-termproject-pawradise/pawradise/pull/102), [#109](https://github.com/seng321-termproject-pawradise/pawradise/pull/109)
+
 #### Commit History
 
 [Commits by @VarnaToent0](https://github.com/seng321-termproject-pawradise/pawradise/commits/develop?author=VarnaToent0)
@@ -267,6 +349,23 @@ Sprint 2 contributions cover documentation, verification planning and static rev
 
 - **Issues:** [#61](https://github.com/seng321-termproject-pawradise/pawradise/issues/61)
 - **Merged pull requests:** [#62](https://github.com/seng321-termproject-pawradise/pawradise/pull/62)
+
+### Sprint 3
+
+#### Work Completed
+
+- GitHub Actions CI pipeline: backend lint (ruff), tests and coverage with the 50 % threshold, frontend lint and build.
+- Docker Compose: health checks, start order, Nginx serving the frontend, the admin seed (A-03) and the README run instructions.
+- **US-15:** status history endpoint with immutable history records and Screen 14 Animal Status History.
+- **US-09:** physical handover endpoint and Screen 15 Handover.
+- Screen 9 Animal Management, including Admin access for moderation (K25).
+- Reviewed the project skeleton and the UTC and handover fix.
+
+#### Evidence and Links
+
+- **Issues:** [#73](https://github.com/seng321-termproject-pawradise/pawradise/issues/73), [#74](https://github.com/seng321-termproject-pawradise/pawradise/issues/74), [#96](https://github.com/seng321-termproject-pawradise/pawradise/issues/96), [#97](https://github.com/seng321-termproject-pawradise/pawradise/issues/97), [#124](https://github.com/seng321-termproject-pawradise/pawradise/issues/124)
+- **Merged pull requests:** [#80](https://github.com/seng321-termproject-pawradise/pawradise/pull/80), [#84](https://github.com/seng321-termproject-pawradise/pawradise/pull/84), [#120](https://github.com/seng321-termproject-pawradise/pawradise/pull/120), [#121](https://github.com/seng321-termproject-pawradise/pawradise/pull/121), [#139](https://github.com/seng321-termproject-pawradise/pawradise/pull/139), [#151](https://github.com/seng321-termproject-pawradise/pawradise/pull/151)
+- **Reviews:** [#77](https://github.com/seng321-termproject-pawradise/pawradise/pull/77), [#141](https://github.com/seng321-termproject-pawradise/pawradise/pull/141)
 
 #### Commit History
 
@@ -309,6 +408,20 @@ Sprint 2 contributions cover documentation, verification planning and static rev
 - **Issues:** [#19](https://github.com/seng321-termproject-pawradise/pawradise/issues/19)
 - **Merged pull requests:** [#25](https://github.com/seng321-termproject-pawradise/pawradise/pull/25), [#68](https://github.com/seng321-termproject-pawradise/pawradise/pull/68)
 - **Reviews:** [#50](https://github.com/seng321-termproject-pawradise/pawradise/pull/50)
+
+### Sprint 3
+
+#### Work Completed
+
+- Frontend authentication: Screens 1 Login and 2 Register, session handling (token lifetime, restore on reload, cross-tab sync), role-based route guards and the role menu, with `node:test` tests.
+- **US-10 / US-11 / US-12 (frontend):** Screen 3 Animal Listing with filters, Screen 4 Animal Detail and Screen 5 Adoption Application Form (BR-06 apartment permission link).
+- Reviewed authentication, Screens 6 – 7 and the US-11 animal detail endpoint.
+
+#### Evidence and Links
+
+- **Issues:** [#112](https://github.com/seng321-termproject-pawradise/pawradise/issues/112), [#113](https://github.com/seng321-termproject-pawradise/pawradise/issues/113), [#114](https://github.com/seng321-termproject-pawradise/pawradise/issues/114), [#133](https://github.com/seng321-termproject-pawradise/pawradise/issues/133)
+- **Merged pull requests:** [#135](https://github.com/seng321-termproject-pawradise/pawradise/pull/135), [#136](https://github.com/seng321-termproject-pawradise/pawradise/pull/136), [#137](https://github.com/seng321-termproject-pawradise/pawradise/pull/137), [#138](https://github.com/seng321-termproject-pawradise/pawradise/pull/138)
+- **Reviews:** [#79](https://github.com/seng321-termproject-pawradise/pawradise/pull/79), [#91](https://github.com/seng321-termproject-pawradise/pawradise/pull/91), [#126](https://github.com/seng321-termproject-pawradise/pawradise/pull/126)
 
 #### Commit History
 
