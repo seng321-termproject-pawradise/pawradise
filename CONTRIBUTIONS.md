@@ -9,7 +9,7 @@
 | Project Board | https://github.com/orgs/seng321-termproject-pawradise/projects/2 |
 | Releases | `sprint-1`, `sprint-2`, `sprint-3` |
 | Figma | [Pawradise – Figma file](https://www.figma.com/design/YkGpE92LK1feJznGD0ni8T/pawradise) |
-| Status as of | 2026-12-13 |
+| Status as of | 2026-12-14 |
 
 Every member works with an individual GitHub account. All work below is traceable through issues, pull requests, reviews, and commits.
 Roles and the RACI matrix are defined in [`docs/05-team-raci.md`](docs/05-team-raci.md).
