@@ -252,33 +252,39 @@ flowchart TB
 
 ## 5. C4 Level 3 – Component Diagram (Backend)
 
-The component diagram zooms into the API Application. It shows the backend modules (ADR-01) and the three layers inside them (ADR-02). Routers and services are grouped by layer; the Repositories box stands for the repository classes of all modules.
+The component diagram zooms into the API Application. It shows the backend modules (ADR-01) and the three layers inside them (ADR-02). Every box maps to one file in `backend/app`; the Repositories box stands for the repository modules in `backend/app/repositories`.
 
 ```mermaid
 flowchart TB
     nginx["<b>Web Server / Reverse Proxy</b><br/>[Container: Nginx]"]
 
     subgraph api["API Application [Container: FastAPI]"]
-        subgraph routers["Router layer"]
-            r_auth["<b>Auth Router</b><br/>[Component: FastAPI router]<br/>/auth/*"]
-            r_animals["<b>Animals Router</b><br/>[Component: FastAPI router]<br/>/animals/*"]
-            r_apps["<b>Applications Router</b><br/>[Component: FastAPI router]<br/>/applications/*"]
-            r_shelters["<b>Shelters Router</b><br/>[Component: FastAPI router]<br/>/shelters/*"]
-            r_admin["<b>Admin Router</b><br/>[Component: FastAPI router]<br/>/admin/*"]
+        subgraph routers["Router layer (routers/)"]
+            r_auth["<b>Auth Router</b><br/>auth.py<br/>/api/auth/*"]
+            r_shelters["<b>Shelters Router</b><br/>shelters.py<br/>/api/shelters/*"]
+            r_animals["<b>Animals Router</b><br/>animals.py<br/>/api/animals"]
+            r_handover["<b>Handover Router</b><br/>handover.py<br/>/api/animals/{id}/handover"]
+            r_history["<b>Status History Router</b><br/>status_history.py<br/>/api/animals/{id}/status-history"]
+            r_apps["<b>Applications Router</b><br/>applications.py<br/>/api/applications/*"]
+            r_admin_sh["<b>Admin Shelter Router</b><br/>admin_shelter.py<br/>/api/admin/shelters/*"]
+            r_admin_us["<b>Admin User Router</b><br/>admin_user.py<br/>/api/admin/users/*"]
         end
 
-        security["<b>Security Dependencies</b><br/>[Component]<br/>JWT check, current user,<br/>role, ban and K2 checks"]
+        security["<b>Security Dependencies</b><br/>core/deps.py<br/>get_current_user, require_role,<br/>require_approved_shelter (K2)"]
 
-        subgraph services["Service layer"]
-            s_auth["<b>Auth Service</b><br/>[Component]<br/>Register, login, bcrypt, JWT"]
-            s_animals["<b>Animal Service</b><br/>[Component]<br/>Listings, archive, handover"]
-            s_apps["<b>Application Service</b><br/>[Component]<br/>Submit, withdraw, approve,<br/>reject; locking, BR-02 – BR-08"]
-            s_shelters["<b>Shelter Service</b><br/>[Component]<br/>Shelter profile, registration<br/>review"]
-            s_users["<b>User Service</b><br/>[Component]<br/>List users, ban / unban, BR-07"]
-            s_history["<b>History Service</b><br/>[Component]<br/>Writes and reads status<br/>history, BR-09"]
+        subgraph services["Service layer (services/)"]
+            s_auth["<b>Auth Service</b><br/>auth_service.py<br/>Register, login, bcrypt, JWT"]
+            s_shelters["<b>Shelter Service</b><br/>shelter_service.py<br/>Own shelter profile"]
+            s_animals["<b>Animal Service</b><br/>animal_service.py<br/>Listings, K22 filters, archive"]
+            s_handover["<b>Handover Service</b><br/>handover_service.py<br/>Reserved → Adopted"]
+            s_history["<b>Status History Service</b><br/>status_history_service.py<br/>Reads animal history"]
+            s_apps["<b>Application Service</b><br/>application_service.py<br/>Submit, approve, reject;<br/>locking, BR-02 – BR-08, K23"]
+            s_track["<b>Application Tracking Service</b><br/>application_tracking_service.py<br/>Detail with history, withdraw"]
+            s_admin_sh["<b>Admin Shelter Service</b><br/>admin_shelter_service.py<br/>Approve / reject registrations"]
+            s_admin_us["<b>Admin User Service</b><br/>admin_user_service.py<br/>List, ban / unban, BR-07"]
         end
 
-        repos["<b>Repositories</b><br/>[Component: SQLAlchemy]<br/>Queries, locking reads<br/>(SELECT … FOR UPDATE), writes"]
+        repos["<b>Repositories</b><br/>repositories/ [SQLAlchemy]<br/>Queries, locking reads<br/>(FOR UPDATE / FOR SHARE),<br/>inserts incl. status history"]
     end
 
     db[("<b>Database</b><br/>[Container: MySQL]")]
@@ -286,22 +292,22 @@ flowchart TB
     nginx -- "Forwards /api/ requests<br/>[JSON over HTTP]" --> routers
     routers -- "Use" --> security
     r_auth --> s_auth
-    r_animals --> s_animals
-    r_apps --> s_apps
     r_shelters --> s_shelters
-    r_admin --> s_shelters
-    r_admin --> s_users
-    s_users -- "Auto-rejects Pending<br/>applications (BR-07)" --> s_apps
-    s_apps -- "Records status changes" --> s_history
-    s_animals -- "Records status changes" --> s_history
-    services -- "Read and write" --> repos
+    r_animals --> s_animals
+    r_handover --> s_handover
+    r_history --> s_history
+    r_apps --> s_apps
+    r_apps --> s_track
+    r_admin_sh --> s_admin_sh
+    r_admin_us --> s_admin_us
+    services -- "Read, lock and write<br/>(one transaction per request)" --> repos
     security -- "Loads current user<br/>and shelter status" --> repos
     repos -- "SQL [TCP 3306]" --> db
 
     classDef container fill:#438dd5,stroke:#2e6295,color:#ffffff
     classDef component fill:#85bbf0,stroke:#5d82a8,color:#000000
     class nginx,db container
-    class r_auth,r_animals,r_apps,r_shelters,r_admin,security,s_auth,s_animals,s_apps,s_shelters,s_users,s_history,repos component
+    class r_auth,r_shelters,r_animals,r_handover,r_history,r_apps,r_admin_sh,r_admin_us,security,s_auth,s_shelters,s_animals,s_handover,s_history,s_apps,s_track,s_admin_sh,s_admin_us,repos component
     style api fill:#ffffff,stroke:#444444,stroke-dasharray: 5 5
     style routers fill:#f5f5f5,stroke:#999999
     style services fill:#f5f5f5,stroke:#999999
@@ -309,27 +315,34 @@ flowchart TB
 
 ### 5.1 Components
 
-| Component | Layer | Responsibility | OpenAPI operations | FR |
-|---|---|---|---|---|
-| Auth Router | Router | Registration, login and logout endpoints | `registerUser`, `loginUser`, `logoutUser` | FR-01 |
-| Animals Router | Router | Animal listing, detail, create, update, archive, handover and status history endpoints | `listAnimals`, `getAnimal`, `createAnimal`, `updateAnimal`, `archiveAnimal`, `recordHandover`, `getAnimalStatusHistory` | FR-05, FR-08, FR-09, FR-12 – FR-15, FR-21 |
-| Applications Router | Router | Application endpoints for adopters and shelter owners | `submitApplication`, `listApplications`, `getApplication`, `withdrawApplication`, `approveApplication`, `rejectApplication` | FR-10, FR-11, FR-16 – FR-20 |
-| Shelters Router | Router | Shelter profile endpoints of the current shelter owner | `createShelterProfile`, `getMyShelterProfile`, `updateMyShelterProfile` | FR-03, FR-07 |
-| Admin Router | Router | Shelter registration review and user management endpoints (Admin only) | `listShelterRegistrationRequests`, `approveShelterRegistration`, `rejectShelterRegistration`, `listUsers` (being added in PR #25), `banUser`, `unbanUser` | FR-03, FR-04, FR-06 |
-| Security Dependencies | Cross-cutting | Verifies the JWT, loads the current user, checks the role, rejects banned users where required (BR-07) and requires an Approved shelter profile for shelter operations (K2). Returns 401 or 403. | All protected operations | FR-02, NFR-03 |
-| Auth Service | Service | Creates users with bcrypt password hashes, verifies credentials, issues 30-minute JWT access tokens | – | FR-01, NFR-02 |
-| Animal Service | Service | Creates and updates listings, archives listings (owner or Admin), records handover (Reserved → Adopted, sets `ownerAdopterId`) | – | FR-05, FR-08, FR-09, FR-12 – FR-15 |
-| Application Service | Service | Submits and withdraws applications; approves with row locking (ADR-04), document and BR-08 checks and auto-rejection of competing applications; rejects applications | – | FR-10, FR-11, FR-16 – FR-20 |
-| Shelter Service | Service | Creates and updates shelter profiles; approves or rejects registration requests | – | FR-03, FR-04, FR-07 |
-| User Service | Service | Lists users; bans and unbans users; on ban, asks the Application Service to reject the adopter's Pending applications in the same transaction (BR-07) | – | FR-06 |
-| History Service | Service | Writes an immutable status history record for every animal and application status change; maps both history tables to the `StatusChange` schema (ADR-07) | – | FR-21, NFR-09 |
-| Repositories | Repository | SQLAlchemy models and queries for all entities, including locking reads (`SELECT … FOR UPDATE`) | – | – |
+| Component | File | Layer | Responsibility | OpenAPI operations | FR |
+|---|---|---|---|---|---|
+| Auth Router | `routers/auth.py` | Router | Registration, login and logout endpoints | `registerUser`, `loginUser`, `logoutUser` | FR-01 |
+| Shelters Router | `routers/shelters.py` | Router | Shelter profile of the current Shelter Owner | `createShelterProfile`, `getMyShelterProfile`, `updateMyShelterProfile` | FR-03, FR-07 |
+| Animals Router | `routers/animals.py` | Router | Animal listing, detail, create, update and archive | `listAnimals`, `getAnimal`, `createAnimal`, `updateAnimal`, `archiveAnimal` | FR-05, FR-08, FR-09, FR-13 – FR-15 |
+| Handover Router | `routers/handover.py` | Router | Physical handover endpoint | `recordHandover` | FR-12 |
+| Status History Router | `routers/status_history.py` | Router | Animal status history endpoint | `getAnimalStatusHistory` | FR-21 |
+| Applications Router | `routers/applications.py` | Router | Application endpoints for adopters and shelter owners | `submitApplication`, `listApplications`, `getApplication`, `withdrawApplication`, `approveApplication`, `rejectApplication` | FR-10, FR-11, FR-16 – FR-20 |
+| Admin Shelter Router | `routers/admin_shelter.py` | Router | Shelter registration review (Admin only) | `listShelterRegistrationRequests`, `approveShelterRegistration`, `rejectShelterRegistration` | FR-03, FR-04 |
+| Admin User Router | `routers/admin_user.py` | Router | User management (Admin only) | `listUsers`, `banUser`, `unbanUser` | FR-06 |
+| Security Dependencies | `core/deps.py` | Cross-cutting | `get_current_user` verifies the JWT and loads the user (rejects banned users, BR-07); `require_role` checks the role; `require_approved_shelter` requires an Approved shelter profile (K2). Returns 401 or 403. | All protected operations | FR-02, NFR-03 |
+| Auth Service | `services/auth_service.py` | Service | Creates users with bcrypt password hashes, verifies credentials, issues 30-minute JWT access tokens | – | FR-01, NFR-02 |
+| Shelter Service | `services/shelter_service.py` | Service | Creates and updates the Shelter Owner's own profile (one profile per owner, 409 on a second) | – | FR-03, FR-07 |
+| Animal Service | `services/animal_service.py` | Service | Creates and updates listings; lists animals with the role rules of K22; archives listings (owner or Admin, K25) | – | FR-05, FR-08, FR-09, FR-13 – FR-15 |
+| Handover Service | `services/handover_service.py` | Service | Records handover: locks the approved adopter, then the animal (K20); Reserved → Adopted; sets `ownerAdopterId` | – | FR-12 |
+| Status History Service | `services/status_history_service.py` | Service | Reads the animal status history for the owning shelter or an Admin; maps rows to `StatusChange` (ADR-07) | – | FR-21 |
+| Application Service | `services/application_service.py` | Service | Submits applications (BR-06, K23); approves with row locking (ADR-04), document and BR-08 checks and auto-rejection of competing applications (BR-02); rejects applications | – | FR-10, FR-11, FR-16, FR-19, FR-20 |
+| Application Tracking Service | `services/application_tracking_service.py` | Service | Returns an application with its documents and status history to its adopter or owning shelter; withdraws Pending applications (BR-03) | – | FR-17, FR-18, FR-21 |
+| Admin Shelter Service | `services/admin_shelter_service.py` | Service | Lists Pending shelter registrations; approves or rejects them | – | FR-03, FR-04 |
+| Admin User Service | `services/admin_user_service.py` | Service | Lists users; bans and unbans users; on ban, locks the adopter and rejects all Pending applications in the same transaction (BR-07) | – | FR-06 |
+| Repositories | `repositories/*.py` | Repository | SQLAlchemy queries for all entities, including locking reads (`FOR UPDATE`, `FOR SHARE`) and inserts into both status history tables (`history_repository`) | – | – |
 
 ### 5.2 Rules Between Components
 
 - Routers call only services and security dependencies; they never access repositories directly.
-- Services own the transaction boundary. A service that triggers a status change calls the History Service inside the same transaction, so a status change and its history record are committed together.
-- Cross-module operations go through services: the User Service calls the Application Service for BR-07, not the application repository.
+- Services own the transaction boundary. A service that changes a status inserts the history record through the repositories inside the same transaction, so a status change and its history record are committed together (BR-09). The Status History Service only reads.
+- Every service that changes an application's status locks the affected adopters first, then the animal, then the application (K20). This applies to approve, reject, withdraw, ban and handover.
+- A service may use the repositories of another module (for example, the Admin User Service locks Pending applications through its repository, and the Animal Service locks the animal with `application_repository.lock_animal`) but never calls another module's router.
 - A common exception handler converts service errors into the error body `{status, error, message}` with the status codes defined in the OpenAPI contract (400, 401, 403, 404, 409, 422).
 
 ---
