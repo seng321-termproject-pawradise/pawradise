@@ -18,6 +18,16 @@ def deploy(attempt):
     for key in ("ADMIN_PASSWORD", "MYSQL_PASSWORD", "MYSQL_ROOT_PASSWORD", "JWT_SECRET"):
         env[key] = secrets.token_hex(20)
 
+    # Read the container target before replacing the host binding. Non-root
+    # Nginx listens on 8080 (#175), while older checkouts still use 80.
+    config = subprocess.run(
+        ["docker", "compose", "-f", "docker-compose.yml", "config", "--format", "json", "frontend"],
+        cwd=ROOT, env=env, check=True, text=True, capture_output=True,
+    )
+    binding, = json.loads(config.stdout)["services"]["frontend"]["ports"]
+    target = str(binding["target"])
+    env["QA_FRONTEND_PORT"] = target
+
     def compose(*args, capture=False):
         return subprocess.run(
             ["docker", "compose", "-p", project, "-f", "docker-compose.yml",
@@ -31,7 +41,7 @@ def deploy(attempt):
         compose("ps")
         # Only connect to the published loopback socket. Do not follow redirects
         # or forward the synthetic login and bearer token through HTTP proxies.
-        host, port = compose("port", "frontend", "80", capture=True).strip().rsplit(":", 1)
+        host, port = compose("port", "frontend", target, capture=True).strip().rsplit(":", 1)
         if host != "127.0.0.1" or not 1 <= int(port) <= 65535:
             raise RuntimeError("Expected a loopback-only frontend port")
 
