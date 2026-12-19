@@ -1,0 +1,28 @@
+# Final QA checks
+
+## NFR-10 · clean deployment
+
+Use Docker Compose 2.24.4 or later and Python 3.12. Run `python qa/portability.py` from the repository root. The Linux workflow runs this command on Ubuntu. For Windows use Docker Desktop with Linux containers. Check the workflow logs and keep the Windows console output.
+
+Each attempt uses a random Compose project, a new MySQL volume and generated credentials. The test overrides published ports only, keeping Nginx on an ephemeral loopback port. It runs `docker compose up --build -d --wait`, displays service status, checks the SPA root and proxied health response, signs in as the seeded admin and requires an empty authenticated animal list. Each attempt removes its own project, images and volume. Docker layer caching is allowed. Do not point this script at a modified Compose file using external or shared volumes.
+
+**Acceptance** requires three successful attempts on each OS. The Windows 10 build 19045 run with Docker Desktop and Compose 5.8.1 passed [three attempts](windows-summary.txt) on the application at 28ceb13. Use the Deployment portability workflow on the PR for the Linux results.
+
+## NFR-04 · confirmation and cancellation
+
+After the [browser setup](../e2e/README.md), run `npm test -- confirmation.spec.js` from e2e. The test checks withdrawal, approval, rejection, archive and ban dialogs. It compares persisted animal, application and user data before and after cancellation and fails on any mutation request. Approval and ban must explain automatic rejection. The five cancellation checks passed in local Chromium on Windows. Run the complete E2E suite for the positive flows.
+
+## NFR-04 · moderated usability protocol
+
+Recruit five representative users. Use anonymous codes P1 through P5 and a clean synthetic dataset for each user. Explain that the product is being tested. Record the screen only with explicit consent. Do not record credentials or personal details. Reset the starting state before each task. Stop the timer when the user finishes or abandons the task. Record any hint as assistance. Time is descriptive only.
+
+| ID | Moderator prepares | Read aloud, without UI hints | Verify |
+| --- | --- | --- | --- |
+| A | Logged out, unused synthetic email and password | Create an adopter account and sign in. | Adopter session opens. |
+| B | Signed-in adopter, available cat named Luna, house | Apply to adopt Luna. You live in a house. | One Pending application for Luna. |
+| C | Approved owner, eligible Pending application for a second animal | Accept the adoption request for this animal. | Approved application and Reserved animal. |
+| D | New owner without a shelter, synthetic details card | Submit your shelter for registration review using the details provided. | Shelter status Pending. |
+
+Use [the worksheet](participants.csv). Enter yes or no for completion, assistance and abandonment. Record errors and elapsed seconds separately. A success requires correct completion without assistance or abandonment. Score each task independently. At least four of five users must succeed on **each** task. Never average across tasks. Keep navigation and visual inspection against the approved designs separate from participant scoring.
+
+**Participant status** — not executed. Never count automated runs as participants.
