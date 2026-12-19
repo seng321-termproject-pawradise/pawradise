@@ -22,3 +22,5 @@ __pycache__/
 .coverage
 htmlcov/
 *.db
+# Test reports (CI artifacts)
+test-results/
