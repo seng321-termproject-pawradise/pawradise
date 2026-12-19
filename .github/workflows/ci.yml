@@ -14,6 +14,8 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Job names are used as required status checks in the main-develop-protection ruleset.
+# Renaming a job means updating the ruleset as well.
 jobs:
   backend:
     name: Backend (lint, tests, coverage)
@@ -43,6 +45,7 @@ jobs:
       - name: Lint (ruff)
         run: ruff check app tests
 
+      # The MySQL tests skip here (no *_MYSQL_URL); they run in the backend-mysql job.
       - name: Run tests with coverage (minimum 50%)
         run: >
           pytest
@@ -51,6 +54,7 @@ jobs:
           --cov-report=xml
           --cov-report=html
           --cov-fail-under=50
+          --junitxml=test-results/junit.xml
 
       - name: Write coverage summary
         if: always()
@@ -69,6 +73,120 @@ jobs:
             backend/coverage.xml
             backend/htmlcov/
           if-no-files-found: ignore
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-report
+          path: backend/test-results/
+          if-no-files-found: ignore
+
+  backend-mysql:
+    name: Backend (MySQL integration tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      # One MySQL 8.0 server (same version as docker-compose.yml). The QA tests accept only
+      # their own local port and database, so the server is published on all three ports
+      # (docs/11-sprint-3-qa.md).
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root
+        ports:
+          - 3307:3306
+          - 3308:3306
+          - 3309:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -pci-root --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DATABASE_URL: sqlite:///./test.db
+      JWT_SECRET: ci-test-secret
+      QA93_MYSQL_URL: mysql+pymysql://root:ci-root@127.0.0.1:3307/pawradise_qa93
+      QA95_MYSQL_URL: mysql+pymysql://root:ci-root@127.0.0.1:3308/pawradise_qa95
+      QA14_MYSQL_URL: mysql+pymysql://root:ci-root@127.0.0.1:3309/pawradise_qa14
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Create the test databases
+        run: >
+          mysql -h 127.0.0.1 -P 3307 -u root -pci-root -e
+          "CREATE DATABASE pawradise_qa93; CREATE DATABASE pawradise_qa95; CREATE DATABASE pawradise_qa14;"
+
+      - name: Run the MySQL tests
+        run: >
+          pytest -rs
+          tests/test_admin_shelter_mysql.py
+          tests/test_admin_user_mysql.py
+          tests/test_ban_approval_mysql.py
+          tests/test_approval_quota_mysql.py
+          --junitxml=test-results/junit-mysql.xml
+
+      # A missing *_MYSQL_URL makes these tests skip instead of fail, so a skip here means
+      # the job did not test MySQL at all.
+      - name: Fail if any MySQL test was skipped
+        run: |
+          python - <<'EOF'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          suite = ET.parse("test-results/junit-mysql.xml").getroot().find("testsuite")
+          tests, skipped = int(suite.get("tests")), int(suite.get("skipped"))
+          print(f"MySQL tests: {tests}, skipped: {skipped}")
+          sys.exit(1 if tests == 0 or skipped else 0)
+          EOF
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-mysql-test-report
+          path: backend/test-results/
+          if-no-files-found: ignore
+
+  sonar:
+    name: SonarQube Cloud analysis
+    needs: backend
+    runs-on: ubuntu-latest
+    # Pull requests from forks get no secrets; the analysis needs SONAR_TOKEN.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history for new-code detection and blame
+
+      # coverage.xml refers to the files by their path on the runner, which is the same here.
+      - name: Download backend coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-coverage-report
+          path: backend
+
+      - name: Analyze with SonarQube Cloud
+        uses: SonarSource/sonarqube-scan-action@v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
 
   frontend:
     name: Frontend (lint, build)
@@ -93,5 +211,18 @@ jobs:
       - name: Lint (ESLint)
         run: npm run lint
 
+      - name: Unit tests (node:test)
+        run: |
+          mkdir -p test-results
+          npm run test:ci
+
       - name: Build
         run: npm run build
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-test-report
+          path: frontend/test-results/
+          if-no-files-found: ignore
