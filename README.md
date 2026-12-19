@@ -194,6 +194,8 @@ docker compose down            # stop (data is kept in the mysql_data volume)
 docker compose down -v         # stop and delete all data
 ```
 
+Crash recovery, data persistence, and database backup and restore: see [`docs/10-deployment-plan.md`](docs/10-deployment-plan.md), Section 10.
+
 ### Local development
 
 Backend (uses SQLite by default):
