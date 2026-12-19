@@ -705,7 +705,6 @@ sequenceDiagram
     actor SO as Shelter Owner
     participant R as Applications Router
     participant AS as Application Service
-    participant HS as History Service
     participant RP as Repositories
     participant DB as MySQL
 
@@ -741,8 +740,8 @@ sequenceDiagram
     AS->>RP: Application → Approved, animal → Reserved
     AS->>RP: Lock other Pending applications for the animal (ascending ID)
     AS->>RP: Other Pending applications → Rejected (FR-19, BR-02)
-    AS->>HS: Record all status changes (BR-09)
-    HS->>RP: INSERT history rows
+    AS->>RP: Record all status changes (history_repository, BR-09)
+    RP->>DB: INSERT INTO application_status_history, animal_status_history
     AS->>RP: COMMIT (locks released)
     AS-->>R: ApprovalResult
     R-->>SO: 200 OK
@@ -752,40 +751,49 @@ sequenceDiagram
 - All checks are repeated **after** the locks are acquired, with locking reads (K21). A second request for the same animal waits for the first one and then returns 409; a concurrent approval for another animal of the same adopter waits for the adopter lock and then returns 422 if the limit is reached.
 - The shelter-ownership check (403) is done after the animal row is locked, because the animal's shelter is only known from that row.
 - The status changes and their history records are committed together or not at all.
+- Implementation: `application_service.approve` in `backend/app/services/application_service.py`; the locking reads are in `backend/app/repositories/application_repository.py`.
 
 ### 8.3 Ban an Adopter
 
-Banning an adopter and rejecting their Pending applications happen in one transaction (BR-07, flow F8).
+Banning an adopter and rejecting their Pending applications happen in one transaction (BR-07, flow F8). The Admin User Service does the whole operation itself through its repository; it does not call the Application Service.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor A as Admin
-    participant R as Admin Router
-    participant US as User Service
-    participant AS as Application Service
-    participant HS as History Service
+    participant R as Admin User Router
+    participant US as Admin User Service
     participant RP as Repositories
     participant DB as MySQL
 
     A->>R: POST /admin/users/{userId}/ban
     Note over R: Security Dependencies: role ADMIN
-    R->>US: ban(userId, currentUser)
-    US->>RP: BEGIN transaction
-    US->>RP: Lock user row
+    R->>US: ban_user(userId, adminId)
+    US->>RP: Lock user row (K20: users first)
     RP->>DB: SELECT … FROM users WHERE id = ? FOR UPDATE
+    alt User not found, an Admin, or already banned
+        US->>RP: ROLLBACK
+        US-->>R: NotFound / Forbidden / Conflict
+        R-->>A: 404 / 403 / 409
+    end
+    opt User is an Adopter
+        US->>RP: Lock the adopter's Pending applications (ascending ID)
+        RP->>DB: SELECT … FROM applications WHERE adopter_id = ? AND status = 'Pending' ORDER BY id FOR UPDATE
+        US->>RP: Pending applications → Rejected (BR-07)
+        US->>RP: INSERT history rows (changedBy = Admin, BR-09)
+        Note over US: Approved applications stay unchanged
+    end
     US->>RP: Set banned = true
-    US->>AS: Reject Pending applications of the adopter (BR-07)
-    AS->>RP: Pending applications → Rejected
-    AS->>HS: Record status changes (changedBy = Admin)
-    HS->>RP: INSERT history rows
-    Note over AS: Approved applications stay unchanged
     US->>RP: COMMIT
-    US-->>R: BanUserResult
-    R-->>A: 200 OK
+    US-->>R: User and IDs of the rejected applications
+    R-->>A: 200 OK (BanUserResult)
 ```
 
-The ban locks the same adopter row as the approval transaction (8.2), so a ban and an approval for the same adopter cannot interleave: either the approval commits first and stays Approved, or the application is already Rejected and the approval returns 409.
+- The ban locks the same adopter row as the approval transaction (8.2), so a ban and an approval for the same adopter cannot interleave: either the approval commits first and stays Approved, or the application is already Rejected and the approval returns 409. This is verified by the MySQL tests in `backend/tests/test_ban_approval_mysql.py`.
+- The ban does not change animals, so it takes only the `users` and `applications` locks, in the order of K20.
+- From the next request on, the Security Dependencies reject the banned user with 403 (Section 8.1).
+- Unban (`unbanUser`) only sets `banned = false`; rejected applications stay Rejected.
+- Implementation: `ban_user` and `unban_user` in `backend/app/services/admin_user_service.py`.
 
 ---
 
@@ -811,7 +819,7 @@ stateDiagram-v2
 | – → Available | `createAnimal` | Shelter profile Approved (K2) |
 | Available → Reserved | `approveApplication` | Inside the approval transaction (Section 8.2) |
 | Reserved → Adopted | `recordHandover` | Physical handover; sets `ownerAdopterId` (BR-04) |
-| Available → Archived | `archiveAnimal` | Owning shelter or Admin (moderation, FR-05) |
+| Available → Archived | `archiveAnimal` | Owning shelter or Admin (moderation, FR-05; Admin from Screen 9, K25). Pending applications for the animal are rejected in the same transaction (Section 9.2). |
 
 Adopted and Archived are final states. Reserved and Adopted animals cannot be archived. No transition out of Reserved is defined when a handover does not happen; this is still open issue OI-01 (`docs/02-vision-boundary.md`, Section 11) and will be added here once the team decides.
 
@@ -825,6 +833,7 @@ stateDiagram-v2
     Pending --> Rejected: rejectApplication (FR-11)
     Pending --> Rejected: automatic – another application approved (FR-19, BR-02)
     Pending --> Rejected: automatic – adopter banned (BR-07)
+    Pending --> Rejected: automatic – animal archived (FR-05, FR-09)
     Pending --> Withdrawn: withdrawApplication (FR-18, BR-03)
     Approved --> [*]
     Rejected --> [*]
@@ -833,14 +842,15 @@ stateDiagram-v2
 
 | Transition | Trigger | Condition |
 |---|---|---|
-| – → Pending | `submitApplication` | Adopter not banned; animal Available; required documents for apartment and dog (BR-06) |
+| – → Pending | `submitApplication` | Adopter not banned; animal Available; required documents for apartment and dog (BR-06); no other Pending application of the same adopter for the same animal, otherwise 409 (K23) |
 | Pending → Approved | `approveApplication` | Documents complete; adoption limit not reached (BR-05, BR-08) |
 | Pending → Rejected | `rejectApplication` | Shelter owner decision |
 | Pending → Rejected | automatic | Another application for the same animal is approved (BR-02) |
 | Pending → Rejected | automatic | The adopter is banned (BR-07) |
+| Pending → Rejected | automatic | The animal is archived; the archive transaction locks the affected adopters first (K20) |
 | Pending → Withdrawn | `withdrawApplication` | Only the adopter who submitted it (BR-03) |
 
-Only Pending applications can change status; Approved, Rejected and Withdrawn are final.
+Only Pending applications can change status; Approved, Rejected and Withdrawn are final. A final application does not block a new one: after Withdrawn or Rejected, the adopter can apply for the same animal again as long as it is Available (K23).
 
 ### 9.3 Shelter Registration
 
