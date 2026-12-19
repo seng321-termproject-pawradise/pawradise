@@ -18,7 +18,11 @@ async function signIn(page, email, role) {
   } else {
     await page.goto('/login')
   }
-  await fill(page, { email, password })
+  // The URL can change while registration inputs with the same names are still mounted.
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible()
+  if (role) await expect(page.locator('#login-email')).toHaveValue(email)
+  else await page.locator('#login-email').fill(email)
+  await page.locator('#login-password').pressSequentially(password)
   await page.locator('button[type=submit]').click()
   await expect(page).toHaveURL(/\/(animals|admin|shelter)\b/)
 }
