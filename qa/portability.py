@@ -5,8 +5,8 @@ import os
 import platform
 import secrets
 import subprocess
+from http.client import HTTPConnection
 from pathlib import Path
-from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,25 +29,35 @@ def deploy(attempt):
     try:
         compose("up", "--build", "-d", "--wait", "--wait-timeout", "240")
         compose("ps")
-        base = "http://" + compose("port", "frontend", "80", capture=True).strip()
-        with urlopen(base, timeout=15) as response:
-            if b'id="root"' not in response.read():
-                raise RuntimeError("Missing React root")
-        with urlopen(base + "/api/health", timeout=15) as response:
-            if json.load(response).get("status") != "ok":
-                raise RuntimeError("Unhealthy API")
+        # Only connect to the published loopback socket. Do not follow redirects
+        # or forward the synthetic login and bearer token through HTTP proxies.
+        host, port = compose("port", "frontend", "80", capture=True).strip().rsplit(":", 1)
+        if host != "127.0.0.1" or not 1 <= int(port) <= 65535:
+            raise RuntimeError("Expected a loopback-only frontend port")
+
+        def fetch(path, data=None, headers=None):
+            connection = HTTPConnection("127.0.0.1", int(port), timeout=15)
+            try:
+                connection.request("POST" if data else "GET", path, data, headers or {})
+                response = connection.getresponse()
+                if response.status != 200:
+                    raise RuntimeError(f"{path} returned {response.status}")
+                return response.read()
+            finally:
+                connection.close()
+
+        if b'id="root"' not in fetch("/"):
+            raise RuntimeError("Missing React root")
+        if json.loads(fetch("/api/health")).get("status") != "ok":
+            raise RuntimeError("Unhealthy API")
         credentials = {"email": env["ADMIN_EMAIL"], "password": env["ADMIN_PASSWORD"]}
-        login = Request(base + "/api/auth/login", json.dumps(credentials).encode(),
-                        {"Content-Type": "application/json"})
-        with urlopen(login, timeout=15) as response:
-            session = json.load(response)
+        session = json.loads(fetch("/api/auth/login", json.dumps(credentials),
+                                   {"Content-Type": "application/json"}))
         if session["user"]["role"] != "ADMIN":
             raise RuntimeError("Incorrect seeded role")
-        listing = Request(base + "/api/animals",
-                          headers={"Authorization": "Bearer " + session["accessToken"]})
-        with urlopen(listing, timeout=15) as response:
-            if json.load(response) != []:
-                raise RuntimeError("Expected an empty listing on first startup")
+        auth = {"Authorization": "Bearer " + session["accessToken"]}
+        if json.loads(fetch("/api/animals", headers=auth)) != []:
+            raise RuntimeError("Expected an empty listing on first startup")
         print(f"PASS {attempt}: SPA, API health, admin login, empty animal list", flush=True)
     finally:
         compose("down", "--volumes", "--rmi", "local")
