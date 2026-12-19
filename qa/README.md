@@ -6,11 +6,11 @@ Use Docker Compose 2.24.4 or later and Python 3.12. Run `python qa/portability.p
 
 Each attempt uses a random Compose project, a new MySQL volume and generated credentials. The test overrides published ports only, keeping Nginx on an ephemeral loopback port. It runs `docker compose up --build -d --wait`, displays service status, checks the SPA root and proxied health response, signs in as the seeded admin and requires an empty authenticated animal list. Each attempt removes its own project, images and volume. Docker layer caching is allowed. Do not point this script at a modified Compose file using external or shared volumes.
 
-**Acceptance** requires three successful attempts on each OS. The Windows 10 build 19045 run with Docker Desktop and Compose 5.8.1 passed [three attempts](windows-summary.txt) on the application at 28ceb13. Use the Deployment portability workflow on the PR for the Linux results.
+**Acceptance** requires three successful attempts on each OS. The Windows 10 build 19045 run with Docker Desktop and Compose 5.8.1 passed [three attempts](windows-summary.txt) on the application at 28ceb13. The [Ubuntu Docker Engine run](https://github.com/seng321-termproject-pawradise/pawradise/actions/runs/50513413312/job/155862508655) with Compose 5.1.3 passed three attempts on 19 December 2026. Combined result **6/6**.
 
 ## NFR-04 · confirmation and cancellation
 
-After the [browser setup](../e2e/README.md), run `npm test -- confirmation.spec.js` from e2e. The test checks withdrawal, approval, rejection, archive and ban dialogs. It compares persisted animal, application and user data before and after cancellation and fails on any mutation request. Approval and ban must explain automatic rejection. The five cancellation checks passed in local Chromium on Windows. Run the complete E2E suite for the positive flows.
+After the [browser setup](../e2e/README.md), run `npm test -- confirmation.spec.js` from e2e. The test checks withdrawal, approval, rejection, archive and ban dialogs. It compares persisted animal, application and user data before and after cancellation and fails on any mutation request. Approval and ban must explain automatic rejection. The five cancellation checks passed in local Chromium on Windows. A separate Windows run combined the test at af67e83 with the suite at fe873fa (#165). All six scenarios passed in each of 11 browser configurations, [66/66 total](combined-junit.xml). This is pre-merge evidence. Repeat the suite on the final release candidate.
 
 ## NFR-04 · moderated usability protocol
 
