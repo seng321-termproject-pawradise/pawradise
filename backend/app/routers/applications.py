@@ -6,13 +6,11 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import (
     get_current_user,
-    load_approved_shelter,
     require_approved_shelter,
     require_role,
 )
 from app.models import ShelterProfile, User
 from app.models.enums import ApplicationStatus, UserRole
-from app.repositories import application_repository
 from app.schemas.application import (
     ApplicationDetailOut,
     ApplicationOut,
@@ -43,16 +41,8 @@ def list_applications(
     user: User = Depends(require_role(UserRole.ADOPTER, UserRole.SHELTER_OWNER)),
     db: Session = Depends(get_db),
 ):
-    """FR-17: an Adopter sees their own applications. FR-10: a Shelter Owner sees the
-    applications for the animals of their own shelter (approved shelters only, K2)."""
-    if user.role == UserRole.ADOPTER:
-        return application_repository.list_applications(
-            db, adopter_id=user.id, status=status, animal_id=animal_id
-        )
-    shelter = load_approved_shelter(db, user)
-    return application_repository.list_applications(
-        db, shelter_id=shelter.id, status=status, animal_id=animal_id
-    )
+    """FR-10, FR-17: the role rules are in the Application Tracking Service."""
+    return application_tracking_service.list_applications(db, user, status, animal_id)
 
 
 @router.post(
