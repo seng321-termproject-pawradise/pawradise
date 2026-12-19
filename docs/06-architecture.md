@@ -3,10 +3,10 @@
 | Item | Value |
 |---|---|
 | Document | `docs/06-architecture.md` |
-| Version | 1.5 |
-| Status | Sprint 2 baseline – approved |
+| Version | 2.0 |
+| Status | Final (Sprint 4) – aligned with the implemented code |
 | Owner | Işıl Gültekin (Software Architect) |
-| Related issue | #53 |
+| Related issues | #53 (baseline), #163 (alignment with the code) |
 | Related documents | `docs/02-vision-boundary.md`, `api/openapi.yaml`, `docs/07-srs.md`, `docs/08-nfr.md`, `docs/09-ui-ux.md` |
 
 ---
@@ -19,7 +19,17 @@ This document describes the software architecture of Pawradise – Animal Shelte
 
 ### 1.2 Scope
 
-The document covers the Sprint 2 architecture baseline. It is aligned with the OpenAPI contract, the functional requirements (FR-01 – FR-21), the non-functional requirements (official NFR-01 – NFR-09, and NFR-10, a team-defined deployment requirement in `docs/08-nfr.md`) and the team decisions K1 – K9.
+The document describes the architecture as implemented in the final release (Sprint 4). It started as the Sprint 2 baseline and was aligned with the code in Sprint 4 (#163): every component in Section 5 maps to a file in `backend/app` or `frontend/src`. It is consistent with the OpenAPI contract, the functional requirements (FR-01 – FR-21), the non-functional requirements (official NFR-01 – NFR-09, and NFR-10, a team-defined deployment requirement in `docs/08-nfr.md`) and the team decisions K1 – K25 (`docs/meetings/`).
+
+Decisions after the baseline that shape the architecture:
+
+| Decision | Topic | Where in this document |
+|---|---|---|
+| K20, K21 | Common lock order and locking reads after locking | ADR-04, Sections 5.2, 8.2, 8.3 |
+| K22 | Animal listing by role | ADR-05, Section 5.1 |
+| K23 | One Pending application per adopter and animal | Section 9.2 |
+| K24 | Merge order and code freeze for the final release | Process decision; not an architectural constraint |
+| K25 | Admin access to Screen 9 (archive) and Screen 14 (history) | Sections 5.3, 9.1 |
 
 ### 1.3 Technology Stack
 
@@ -120,6 +130,7 @@ Two details were found by the MySQL concurrency tests (#99) and are part of the 
 - Login returns a signed JWT access token (HS256, secret `JWT_SECRET` from the environment) with a lifetime of **30 minutes**. There is no refresh token: after expiry the API returns 401 and the user logs in again (decision K9).
 - On every protected request the backend verifies the token and loads the user from the database, so that the current role, the ban flag (BR-07) and, for shelter owners, the shelter registration status (decision K2) are always up to date.
 - Logout is handled by the client discarding the token.
+- Authorization depends on the data as well as the role. `GET /animals` returns different animals per role (decision K22): an Adopter sees only Available animals (asking for another status returns 403), a Shelter Owner sees all animals of their own Approved shelter, and an Admin sees all animals. Shelter Owners can act only on the animals and applications of their own shelter (403 otherwise).
 
 **Alternatives considered.**
 - *Server-side sessions*: rejected; a stateless token keeps the backend simpler and fits the API-first design.
@@ -136,14 +147,14 @@ Two details were found by the MySQL concurrency tests (#99) and are part of the 
 | Container | Content | Port |
 |---|---|---|
 | `frontend` | Nginx serving the React build; forwards `/api/` requests to the backend | 80, the only port published to the host |
-| `backend` | FastAPI on Uvicorn | 8000, internal network only (optionally `127.0.0.1:8000` in development for Swagger) |
+| `backend` | FastAPI on Uvicorn | 8000 on the internal network; also bound to `127.0.0.1:8000` on the host for Swagger UI, so it is not reachable from other machines |
 | `db` | MySQL with the named volume `mysql_data` | 3306, internal network only |
 
 Secrets are read from a `.env` file that is not committed; the repository contains only `.env.example`.
 
 **Alternatives considered.** Publishing the backend port directly to the browser was rejected: it would require CORS configuration and expose the backend.
 
-**Consequences.** Browser and API share one origin, so no CORS is needed. The database and backend are not reachable from outside. Health checks are needed so that services start in the right order.
+**Consequences.** Browser and API share one origin, so no CORS is needed. The database and backend are not reachable from other machines. Health checks make the services start in the right order (db → backend → frontend), and the restart policy `unless-stopped` restarts a container that stops unexpectedly; the data stays in the `mysql_data` volume (Section 10.2).
 
 ### ADR-07: Separate Status History Tables
 
@@ -344,6 +355,48 @@ flowchart TB
 - Every service that changes an application's status locks the affected adopters first, then the animal, then the application (K20). This applies to approve, reject, withdraw, ban and handover.
 - A service may use the repositories of another module (for example, the Admin User Service locks Pending applications through its repository, and the Animal Service locks the animal with `application_repository.lock_animal`) but never calls another module's router.
 - A common exception handler converts service errors into the error body `{status, error, message}` with the status codes defined in the OpenAPI contract (400, 401, 403, 404, 409, 422).
+
+### 5.3 Single-Page Application Components
+
+The React application has no business rules (Section 4). Its components decide only what a user sees; the API checks every request again.
+
+```mermaid
+flowchart LR
+    subgraph spa["Single-Page Application [Container: React]"]
+        routes["<b>Routes</b><br/>App.jsx<br/>18 screens + error pages"]
+        guards["<b>Route Guards</b><br/>auth/RequireAuth.jsx<br/>auth/RequireRole.jsx<br/>auth/routeAccess.js"]
+        session["<b>Session</b><br/>auth/session.js<br/>auth/AuthProvider.jsx<br/>token, user, expiry"]
+        pages["<b>Pages</b><br/>pages/<br/>one page per screen"]
+        api["<b>API Modules</b><br/>api/*.js<br/>one module per resource"]
+        client["<b>API Client</b><br/>api/client.js<br/>apiRequest()"]
+    end
+    backend["<b>API Application</b><br/>[Container: FastAPI]"]
+
+    routes --> guards
+    guards -- "Reads role" --> session
+    guards --> pages
+    pages --> api
+    api --> client
+    client -- "Adds Bearer token;<br/>401 ends the session" --> session
+    client -- "JSON over HTTP, /api/*" --> backend
+
+    classDef component fill:#85bbf0,stroke:#5d82a8,color:#000000
+    classDef container fill:#438dd5,stroke:#2e6295,color:#ffffff
+    class routes,guards,session,pages,api,client component
+    class backend container
+    style spa fill:#ffffff,stroke:#444444,stroke-dasharray: 5 5
+```
+
+| Component | Files | Responsibility |
+|---|---|---|
+| Routes | `App.jsx` | Maps the 18 screens of `docs/09-ui-ux.md` to URLs. Public routes: `/login`, `/register`, `/error/:code`. |
+| Route Guards | `auth/RequireAuth.jsx`, `auth/RequireRole.jsx`, `auth/routeAccess.js` | `RequireAuth` sends users without a session to `/login`. `RequireRole` looks up the route in the explicit access table `ROUTE_ACCESS`; a route without an entry, or a role not listed, goes to `/error/403`. A unit test fails if a route in `App.jsx` has no entry. |
+| Session | `auth/session.js`, `auth/AuthProvider.jsx` | Stores the token, the user and the expiry time in `localStorage` (`pawradise_token`, `pawradise_user`, `pawradise_expires_at`, `pawradise_session_id`). The session ends at logout, when the 30-minute token lifetime is over, or when the API returns 401; other open tabs follow the same session. |
+| API Client | `api/client.js` | `apiRequest()` sends every request to `/api/*` with `Authorization: Bearer <token>`, turns error responses into `{status, error, message}` and ends the session on 401. |
+| API Modules | `api/*.js` | One module per resource (animals, applications, shelters, admin users, …), mapped to the OpenAPI operations. |
+| Pages | `pages/` | One page per screen; forms validate input before sending (for example the BR-06 document fields), and the API validates it again. |
+
+Role access follows `docs/09-ui-ux.md`. The Admin can open Screen 9 to archive listings and Screen 14 to see the history (K25). Shelter Owners cannot open Screens 3 – 4 yet; this is the most restrictive choice until the Product Owner decides (open item V2, marked in `routeAccess.js`).
 
 ---
 
@@ -637,7 +690,7 @@ erDiagram
 
 1. **Identifiers.** All primary keys are `BIGINT AUTO_INCREMENT`, matching the `int64` identifiers in the OpenAPI contract.
 2. **Enumerations.** Roles and statuses are stored as MySQL `ENUM` columns with exactly the values of the enumerations in Section 6.1, so invalid values are rejected by the database.
-3. **Time.** All `datetime` columns store UTC. `created_at` is set on insert; `updated_at` is set on every update.
+3. **Time.** All `datetime` columns store UTC. `created_at` is set on insert; `updated_at` is set on every update. The API returns every timestamp in ISO 8601 with the `Z` suffix (for example `2026-12-19T14:32:00Z`), so the browser shows it in the user's local time (#141).
 4. **No hard deletes.** All foreign keys use `ON DELETE RESTRICT`. Animals are archived, applications change status, and users are banned; no row with history is deleted (BR-09).
 5. **Immutable history.** The application only inserts into the two history tables; no update or delete statement is issued for them.
 6. **Passwords.** `password_hash` stores the bcrypt hash only (ADR-05, NFR-02).
@@ -914,8 +967,8 @@ flowchart LR
 
 | Service | Content | Ports | Depends on | Configuration |
 |---|---|---|---|---|
-| `frontend` | Nginx serving the React build; forwards `/api/` to `backend:8000` | `80:80` (the only published port) | `backend` | Nginx configuration |
-| `backend` | FastAPI application on Uvicorn | `8000` on the internal network only; optionally `127.0.0.1:8000:8000` in development for Swagger | `db` | `DATABASE_URL`, `JWT_SECRET`, `JWT_ALGORITHM` (HS256), `ACCESS_TOKEN_EXPIRE_MINUTES` (30) |
+| `frontend` | Nginx serving the React build; forwards `/api/` to `backend:8000` | `80:80` (the only port reachable from other machines) | `backend` (healthy) | `frontend/nginx.conf` |
+| `backend` | FastAPI application on Uvicorn; on start it applies the Alembic migrations, seeds the Admin account, then starts the API | `8000` on the internal network; `127.0.0.1:8000:8000` on the host for Swagger UI | `db` (healthy) | `DATABASE_URL`, `JWT_SECRET`, `JWT_ALGORITHM` (HS256), `ACCESS_TOKEN_EXPIRE_MINUTES` (30), `ADMIN_EMAIL`, `ADMIN_PASSWORD` |
 | `db` | MySQL with InnoDB | `3306` on the internal network only | – | `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`; volume `mysql_data` |
 
 ### 10.2 Deployment Rules
@@ -923,9 +976,11 @@ flowchart LR
 1. **Single command.** The whole system starts with `docker compose up --build` (NFR-10).
 2. **Secrets.** Real values are kept in `.env`, which is listed in `.gitignore`. The repository contains only `.env.example` with placeholder values.
 3. **Persistence.** Database files are stored in the named volume `mysql_data`; stopping or rebuilding containers does not delete data.
-4. **Start order.** `depends_on` with health checks ensures that the database accepts connections before the backend starts, and the backend is ready before Nginx forwards requests. The health checks are defined in the Docker Compose file (DevOps).
-5. **Exposure.** Only port 80 is published. The backend and the database cannot be reached from outside the Docker host (Section 4, security boundaries).
+4. **Start order.** `depends_on` with `condition: service_healthy` starts the services in the order db → backend → frontend. The `db` health check is `mysqladmin ping`; the `backend` health check calls `GET /api/health`.
+5. **Exposure.** Only port 80 is reachable from other machines. The backend port is bound to `127.0.0.1` for Swagger UI on the Docker host itself; the database has no published port (Section 4, security boundaries).
 6. **Admin accounts.** Admin users are created by a seed step during deployment, not through public registration (A-03).
+7. **Recovery.** Every service has `restart: unless-stopped`: Docker restarts a container that stops unexpectedly, and the health checks hold back the dependent services until it is healthy again. Because the data is in the `mysql_data` volume, `docker compose restart` and `docker compose down` followed by `up` keep all data; only `docker compose down -v` deletes it.
+8. **Schema migrations.** The database schema is created and updated by Alembic (`backend/alembic/`) when the backend starts, not by the application code.
 
 ---
 
@@ -939,27 +994,27 @@ Each functional requirement (official list FR-01 – FR-21, see `docs/02-vision-
 |---|---|---|---|---|---|
 | FR-01 | Register, log in and log out | Auth Router | Auth Service | `registerUser`, `loginUser`, `logoutUser` | `users` |
 | FR-02 | Role-based access control | All routers | Security Dependencies | All protected operations | `users`, `shelter_profiles` |
-| FR-03 | Shelter registration requests (submitted by the Shelter Owner, viewed by the Admin) | Shelters Router, Admin Router | Shelter Service | `createShelterProfile`, `listShelterRegistrationRequests` | `shelter_profiles` |
-| FR-04 | Approve or reject shelter registration requests | Admin Router | Shelter Service | `approveShelterRegistration`, `rejectShelterRegistration` | `shelter_profiles` |
-| FR-05 | Remove or archive inappropriate listings | Animals Router | Animal Service, History Service | `archiveAnimal` | `animals`, `animal_status_history` |
-| FR-06 | Ban or unban users (BR-07) | Admin Router | User Service, Application Service, History Service | `listUsers`, `banUser`, `unbanUser` | `users`, `applications`, `application_status_history` |
+| FR-03 | Shelter registration requests (submitted by the Shelter Owner, viewed by the Admin) | Shelters Router, Admin Shelter Router | Shelter Service, Admin Shelter Service | `createShelterProfile`, `listShelterRegistrationRequests` | `shelter_profiles` |
+| FR-04 | Approve or reject shelter registration requests | Admin Shelter Router | Admin Shelter Service | `approveShelterRegistration`, `rejectShelterRegistration` | `shelter_profiles` |
+| FR-05 | Remove or archive inappropriate listings | Animals Router | Animal Service | `archiveAnimal` | `animals`, `animal_status_history`, `applications`, `application_status_history` |
+| FR-06 | Ban or unban users (BR-07) | Admin User Router | Admin User Service | `listUsers`, `banUser`, `unbanUser` | `users`, `applications`, `application_status_history` |
 | FR-07 | Create and update the shelter profile | Shelters Router | Shelter Service | `createShelterProfile`, `getMyShelterProfile`, `updateMyShelterProfile` | `shelter_profiles` |
-| FR-08 | Add animal listings with image URLs | Animals Router | Animal Service, History Service | `createAnimal` | `animals`, `animal_images`, `animal_status_history` |
-| FR-09 | Update or archive animal listings | Animals Router | Animal Service, History Service | `updateAnimal`, `archiveAnimal` | `animals`, `animal_images`, `animal_status_history` |
-| FR-10 | View adoption applications | Applications Router | Application Service | `listApplications`, `getApplication` | `applications`, `application_documents` |
-| FR-11 | Approve or reject adoption applications | Applications Router | Application Service, History Service | `approveApplication`, `rejectApplication` | `animals`, `users` (lock), `applications`, both history tables |
-| FR-12 | Mark an approved animal as adopted after handover | Animals Router | Animal Service, History Service | `recordHandover` | `animals`, `animal_status_history` |
+| FR-08 | Add animal listings with image URLs | Animals Router | Animal Service | `createAnimal` | `animals`, `animal_images`, `animal_status_history` |
+| FR-09 | Update or archive animal listings | Animals Router | Animal Service | `updateAnimal`, `archiveAnimal` | `animals`, `animal_images`, `animal_status_history` |
+| FR-10 | View adoption applications | Applications Router | Application Tracking Service | `listApplications`, `getApplication` | `applications`, `application_documents` |
+| FR-11 | Approve or reject adoption applications | Applications Router | Application Service | `approveApplication`, `rejectApplication` | `animals`, `users` (lock), `applications`, both history tables |
+| FR-12 | Mark an approved animal as adopted after handover | Handover Router | Handover Service | `recordHandover` | `animals`, `animal_status_history` |
 | FR-13 | View available animals | Animals Router | Animal Service | `listAnimals` | `animals`, `animal_images` |
 | FR-14 | Search and filter by species and age | Animals Router | Animal Service | `listAnimals` | `animals` |
 | FR-15 | View detailed animal information | Animals Router | Animal Service | `getAnimal` | `animals`, `animal_images` |
-| FR-16 | Submit adoption applications with documents | Applications Router | Application Service, History Service | `submitApplication` | `applications`, `application_documents`, `application_status_history` |
-| FR-17 | View application statuses and history | Applications Router | Application Service, History Service | `listApplications`, `getApplication` | `applications`, `application_status_history` |
-| FR-18 | Withdraw pending applications | Applications Router | Application Service, History Service | `withdrawApplication` | `applications`, `application_status_history` |
-| FR-19 | Automatically reject other pending applications when one is approved (BR-02) | Applications Router | Application Service, History Service | `approveApplication` | `applications`, `application_status_history` |
+| FR-16 | Submit adoption applications with documents | Applications Router | Application Service | `submitApplication` | `applications`, `application_documents`, `application_status_history` |
+| FR-17 | View application statuses and history | Applications Router | Application Tracking Service | `listApplications`, `getApplication` | `applications`, `application_status_history` |
+| FR-18 | Withdraw pending applications | Applications Router | Application Tracking Service | `withdrawApplication` | `applications`, `application_status_history` |
+| FR-19 | Automatically reject other pending applications when one is approved (BR-02) | Applications Router | Application Service | `approveApplication` | `applications`, `application_status_history` |
 | FR-20 | Prevent approval when eligibility requirements are not met (BR-05, BR-06, BR-08) | Applications Router | Application Service | `approveApplication` | `applications`, `application_documents`, `animals`, `users` (lock) |
-| FR-21 | Maintain status history | Animals Router, Applications Router | History Service | `getAnimalStatusHistory`, `getApplication` | both history tables |
+| FR-21 | Maintain status history | Status History Router, Applications Router | Status History Service (read), Application Tracking Service (read); every status-changing service writes the history (Section 5.2) | `getAnimalStatusHistory`, `getApplication` | both history tables |
 
-Every protected operation also passes through the Security Dependencies (Section 8.1). The K2 gate (Approved shelter profile) applies to FR-08 – FR-12, including the approval rules FR-19 and FR-20.
+All status history rows are written through `history_repository` inside the transaction of the change. Every protected operation also passes through the Security Dependencies (Section 8.1). The K2 gate (Approved shelter profile) applies to FR-08 – FR-12, including the approval rules FR-19 and FR-20.
 
 ### 11.2 Non-Functional Requirements → Architecture
 
@@ -983,9 +1038,38 @@ NFR-01 – NFR-09 come from the official requirements list; NFR-10 was added by 
 |---|---|
 | BR-01 | Application Service (multiple applications allowed) |
 | BR-02 | Application Service – approval transaction (Section 8.2) |
-| BR-03 | Application Service – withdraw |
-| BR-04 | Application Service (Reserved) and Animal Service (Adopted at handover) |
-| BR-05, BR-06 | Application Service – submit and approve |
-| BR-07 | Security Dependencies (banned users) and User Service → Application Service (Section 8.3) |
+| BR-03 | Application Tracking Service – withdraw |
+| BR-04 | Application Service (Reserved) and Handover Service (Adopted at handover) |
+| BR-05, BR-06 | Application Service – submit and approve (the frontend form checks BR-06 too, the API decides) |
+| BR-07 | Security Dependencies (banned users) and Admin User Service (Section 8.3) |
 | BR-08 | Application Service – count after adopter lock (Sections 6.4, 8.2) |
-| BR-09 | History Service; insert-only history tables (ADR-07) |
+| BR-09 | Every status-changing service, through `history_repository` in the same transaction; insert-only history tables (ADR-07) |
+
+### 11.4 Verification of the Architecture
+
+The architectural decisions are checked automatically on every pull request (`.github/workflows/ci.yml`). The final results are recorded in `docs/12-final-test-report.md`.
+
+| What is verified | How | Evidence |
+|---|---|---|
+| Business rules and layers (ADR-02) | Backend unit and API tests with pytest on SQLite | 661 tests, 98 % statement coverage |
+| Row locking and lock order (ADR-04, K20, K21) | Concurrency tests against MySQL 8.0 (SQLite has no row locks); a separate CI job fails if any of them is skipped | `test_approval_quota_mysql.py`, `test_ban_approval_mysql.py`, `test_admin_*_mysql.py` |
+| Route guards and session (Section 5.3) | Frontend unit tests with `node:test` | 247 tests, including a test that every route has an access entry |
+| End-to-end flows (FR-01 – FR-21) | Playwright against the real API: adoption flow, roles, BR-06, K23, BR-07, cancel dialogs | `e2e/`; HTML and JUnit reports as CI artifacts |
+| Deployment (ADR-06, NFR-10) | Three clean `docker compose up --build` runs each on Windows and Linux | `qa/portability.py`, `qa/README.md` |
+| Code quality and technical debt | SonarQube Cloud analysis on every pull request | `sonar-project.properties`; results in the final submission |
+
+---
+
+## 12. Trade-offs and Known Limitations
+
+Each decision in Section 2 was taken for the size and scope of this project. The table records what the team gave up and what would change if the system grew.
+
+| Topic | Choice and its cost | Evidence or risk | Next step if needed |
+|---|---|---|---|
+| No pagination | `GET /animals` returns all matching animals in one response; simple for the client and the contract | 1,000 animals: p95 171 ms alone, 1.82 s while other test suites shared the host (`docs/12-final-test-report.md`) | Add `limit` and `offset` with a total count to `listAnimals` |
+| Stateless JWT (ADR-05) | No session table and no refresh token (K9); logout only deletes the token in the browser | A copied token stays valid until it expires (at most 30 minutes); a ban still works at once because the user is loaded on every request | Token deny-list or short tokens with refresh tokens |
+| Pessimistic locking (ADR-04) | Correct under concurrency without retry logic | Approvals for the same animal or the same adopter wait for each other; verified with MySQL tests | Acceptable for the expected load; measure before changing |
+| Modular monolith (ADR-01) | One transaction across modules; module boundaries are kept by convention and review | Example: the Admin User Service rejects applications through its own repository instead of the Application Service (Section 5.2) | Enforce import rules with a linter if the team grows |
+| Tests on SQLite in the main CI job | Fast tests without a database server | SQLite does not lock rows, so locking is proven only by the MySQL job (Section 11.4) | – |
+| External URLs for images and documents | No file storage, upload or virus scanning in the system | A link can break; the frontend shows a placeholder image | File storage service with upload validation |
+| Open items | OI-01: no transition out of Reserved if the handover does not happen. V2: Shelter Owners cannot open Screens 3 – 4. Safari was not tested (WebKit only). | Recorded in `docs/02-vision-boundary.md`, `routeAccess.js` and `docs/12-final-test-report.md` | Product Owner decision; test on macOS Safari |
