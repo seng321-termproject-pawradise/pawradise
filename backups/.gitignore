@@ -1,0 +1,4 @@
+# Database backups (docs/10-deployment-plan.md, Section 9). Never commit them:
+# they contain user data and password hashes.
+*
+!.gitignore
