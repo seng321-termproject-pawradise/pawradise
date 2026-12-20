@@ -19,7 +19,7 @@ This document describes the software architecture of Pawradise – Animal Shelte
 
 ### 1.2 Scope
 
-The document describes the architecture as implemented in the final release (Sprint 4). It started as the Sprint 2 baseline and was aligned with the code in Sprint 4 (#163): every component in Section 5 maps to a file in `backend/app` or `frontend/src`. It is consistent with the OpenAPI contract, the functional requirements (FR-01 – FR-21), the non-functional requirements (official NFR-01 – NFR-09, and NFR-10, a team-defined deployment requirement in `docs/08-nfr.md`) and the team decisions K1 – K25 (`docs/meetings/`).
+The document describes the architecture as implemented in the final release (Sprint 4). It started as the Sprint 2 baseline and was aligned with the code in Sprint 4 (#163): every component in Section 5 maps to a file in `backend/app` or `frontend/src`. It is consistent with the OpenAPI contract, the functional requirements (FR-01 – FR-21), the non-functional requirements (official NFR-01 – NFR-09, and NFR-10, a team-defined deployment requirement in `docs/08-nfr.md`) and the team decisions K1 – K34 (`docs/meetings/`).
 
 Decisions after the baseline that shape the architecture:
 
@@ -30,6 +30,10 @@ Decisions after the baseline that shape the architecture:
 | K23 | One Pending application per adopter and animal | Section 9.2 |
 | K24 | Merge order and code freeze for the final release | Process decision; not an architectural constraint |
 | K25 | Admin access to Screen 9 (archive) and Screen 14 (history) | Sections 5.3, 9.1 |
+| K26 – K28 | SonarQube Cloud, Playwright end-to-end tests and MySQL tests in CI | Section 11.4 |
+| K29 | This document is aligned with the final code | Whole document |
+| K30 | Recovery after a container failure, data persistence, backup and restore | ADR-06, Section 10.2 |
+| K31 – K34 | Traceability, freeze dates, repository rules, Scrum records | Process decisions; not architectural constraints |
 
 ### 1.3 Technology Stack
 
@@ -146,7 +150,7 @@ Two details were found by the MySQL concurrency tests (#99) and are part of the 
 
 | Container | Content | Port |
 |---|---|---|
-| `frontend` | Nginx serving the React build; forwards `/api/` requests to the backend | 80, the only port published to the host |
+| `frontend` | Nginx serving the React build; forwards `/api/` requests to the backend | 8080 in the container, published as port 80 on the host: the only port reachable from other machines |
 | `backend` | FastAPI on Uvicorn | 8000 on the internal network; also bound to `127.0.0.1:8000` on the host for Swagger UI, so it is not reachable from other machines |
 | `db` | MySQL with the named volume `mysql_data` | 3306, internal network only |
 
@@ -154,7 +158,7 @@ Secrets are read from a `.env` file that is not committed; the repository contai
 
 **Alternatives considered.** Publishing the backend port directly to the browser was rejected: it would require CORS configuration and expose the backend.
 
-**Consequences.** Browser and API share one origin, so no CORS is needed. The database and backend are not reachable from other machines. Health checks make the services start in the right order (db → backend → frontend), and the restart policy `unless-stopped` restarts a container that stops unexpectedly; the data stays in the `mysql_data` volume (Section 10.2).
+**Consequences.** Browser and API share one origin, so no CORS is needed. The database and backend are not reachable from other machines. Health checks make the services start in the right order (db → backend → frontend), and the restart policy `unless-stopped` restarts a container that stops unexpectedly; the data stays in the `mysql_data` volume (Section 10.2). Both application containers run without root, so a compromised process has no administrator rights in its container.
 
 ### ADR-07: Separate Status History Tables
 
@@ -939,8 +943,8 @@ flowchart LR
 
     subgraph host["Docker Host «device»<br/>Linux or Windows with Docker Compose"]
         subgraph net["Compose network «internal»"]
-            fe["<b>frontend</b><br/>«Docker container»<br/>Nginx + React build<br/>Port 80 → host 80"]
-            be["<b>backend</b><br/>«Docker container»<br/>FastAPI on Uvicorn<br/>Port 8000 (internal)"]
+            fe["<b>frontend</b><br/>«Docker container»<br/>Nginx + React build<br/>user nginx<br/>Port 8080 → host 80"]
+            be["<b>backend</b><br/>«Docker container»<br/>FastAPI on Uvicorn<br/>user appuser<br/>Port 8000 (internal)"]
             dbc["<b>db</b><br/>«Docker container»<br/>MySQL (InnoDB)<br/>Port 3306 (internal)"]
         end
         vol[("<b>mysql_data</b><br/>«named volume»")]
@@ -967,7 +971,7 @@ flowchart LR
 
 | Service | Content | Ports | Depends on | Configuration |
 |---|---|---|---|---|
-| `frontend` | Nginx serving the React build; forwards `/api/` to `backend:8000` | `80:80` (the only port reachable from other machines) | `backend` (healthy) | `frontend/nginx.conf` |
+| `frontend` | Nginx (unprivileged image) serving the React build on port 8080; forwards `/api/` to `backend:8000` | `80:8080` (the only port reachable from other machines) | `backend` (healthy) | `frontend/nginx.conf` |
 | `backend` | FastAPI application on Uvicorn; on start it applies the Alembic migrations, seeds the Admin account, then starts the API | `8000` on the internal network; `127.0.0.1:8000:8000` on the host for Swagger UI | `db` (healthy) | `DATABASE_URL`, `JWT_SECRET`, `JWT_ALGORITHM` (HS256), `ACCESS_TOKEN_EXPIRE_MINUTES` (30), `ADMIN_EMAIL`, `ADMIN_PASSWORD` |
 | `db` | MySQL with InnoDB | `3306` on the internal network only | – | `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD`; volume `mysql_data` |
 
@@ -979,8 +983,10 @@ flowchart LR
 4. **Start order.** `depends_on` with `condition: service_healthy` starts the services in the order db → backend → frontend. The `db` health check is `mysqladmin ping`; the `backend` health check calls `GET /api/health`.
 5. **Exposure.** Only port 80 is reachable from other machines. The backend port is bound to `127.0.0.1` for Swagger UI on the Docker host itself; the database has no published port (Section 4, security boundaries).
 6. **Admin accounts.** Admin users are created by a seed step during deployment, not through public registration (A-03).
-7. **Recovery.** Every service has `restart: unless-stopped`: Docker restarts a container that stops unexpectedly, and the health checks hold back the dependent services until it is healthy again. Because the data is in the `mysql_data` volume, `docker compose restart` and `docker compose down` followed by `up` keep all data; only `docker compose down -v` deletes it.
+7. **Recovery.** Every service has `restart: unless-stopped`: Docker restarts a container that stops unexpectedly, and the health checks hold back the dependent services until it is healthy again. Because the data is in the `mysql_data` volume, `docker compose restart` and `docker compose down` followed by `up` keep all data; only `docker compose down -v` deletes it. Measured: the backend is back after about 3 seconds and MySQL after about 5 seconds (`docs/10-deployment-plan.md`, Section 10).
 8. **Schema migrations.** The database schema is created and updated by Alembic (`backend/alembic/`) when the backend starts, not by the application code.
+9. **Backup and restore.** `mysqldump` inside the `db` container writes a backup to `backups/` on the host, and `mysql` loads it again; both read the password from the container's environment, so it is never typed on the command line. `backups/` is ignored by Git because a dump contains user data and password hashes (`docs/10-deployment-plan.md`, Section 10.3).
+10. **Container security.** The backend runs as the unprivileged user `appuser` and Nginx as `nginx` (port 8080, because ports below 1024 need root). The backend image contains only `app/`, `alembic/` and `alembic.ini`, so tests, local databases and `.env` files never enter an image. Packages are installed without running their install scripts (`pip --only-binary`, `npm ci --ignore-scripts`).
 
 ---
 
@@ -1056,6 +1062,7 @@ The architectural decisions are checked automatically on every pull request (`.g
 | Route guards and session (Section 5.3) | Frontend unit tests with `node:test` | 247 tests, including a test that every route has an access entry |
 | End-to-end flows (FR-01 – FR-21) | Playwright against the real API: adoption flow, roles, BR-06, K23, BR-07, cancel dialogs | `e2e/`; HTML and JUnit reports as CI artifacts |
 | Deployment (ADR-06, NFR-10) | Three clean `docker compose up --build` runs each on Windows and Linux | `qa/portability.py`, `qa/README.md` |
+| Recovery (K30) | Ending the backend or MySQL process, `down`/`up`, backup and restore, measured by hand | `docs/10-deployment-plan.md`, Section 10 |
 | Code quality and technical debt | SonarQube Cloud analysis on every pull request | `sonar-project.properties`; results in the final submission |
 
 ---
