@@ -1,4 +1,4 @@
-# Sprint 3 / Final Acceptance Checklist (`docs/12-acceptance-checklist.md`)
+# Final / Sprint 4 Acceptance Checklist (`docs/13-acceptance-checklist.md`)
 
 **Environment:** `docker compose up --build` (Local Docker Compose stack)  
 **Tester:** İlayda Erşin (Product Owner)  
