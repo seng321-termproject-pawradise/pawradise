@@ -1,0 +1,17 @@
+Windows-10-10.0.19045-SP0
+Docker Compose version v5.8.1
+Attempt 1: paw-smoke-c44bf93eb1304a22
+paw-smoke-c44bf93eb1304a22-backend-1    paw-smoke-c44bf93eb1304a22-backend    "sh -c 'alembic upgr…"   backend    23 seconds ago   Up 6 seconds (healthy)    8000/tcp
+paw-smoke-c44bf93eb1304a22-db-1         mysql:8.0                             "docker-entrypoint.s…"   db         23 seconds ago   Up 22 seconds (healthy)   3306/tcp, 33060/tcp
+paw-smoke-c44bf93eb1304a22-frontend-1   paw-smoke-c44bf93eb1304a22-frontend   "/docker-entrypoint.…"   frontend   23 seconds ago   Up Less than a second     127.0.0.1:51239->80/tcp
+PASS 1: SPA, API health, admin login, empty animal list
+Attempt 2: paw-smoke-a4ac4958975bba58
+paw-smoke-a4ac4958975bba58-backend-1    paw-smoke-a4ac4958975bba58-backend    "sh -c 'alembic upgr…"   backend    17 seconds ago   Up 6 seconds (healthy)    8000/tcp
+paw-smoke-a4ac4958975bba58-db-1         mysql:8.0                             "docker-entrypoint.s…"   db         17 seconds ago   Up 16 seconds (healthy)   3306/tcp, 33060/tcp
+paw-smoke-a4ac4958975bba58-frontend-1   paw-smoke-a4ac4958975bba58-frontend   "/docker-entrypoint.…"   frontend   17 seconds ago   Up Less than a second     127.0.0.1:51253->80/tcp
+PASS 2: SPA, API health, admin login, empty animal list
+Attempt 3: paw-smoke-252ea022fbb093b2
+paw-smoke-252ea022fbb093b2-backend-1    paw-smoke-252ea022fbb093b2-backend    "sh -c 'alembic upgr…"   backend    17 seconds ago   Up 6 seconds (healthy)    8000/tcp
+paw-smoke-252ea022fbb093b2-db-1         mysql:8.0                             "docker-entrypoint.s…"   db         17 seconds ago   Up 17 seconds (healthy)   3306/tcp, 33060/tcp
+paw-smoke-252ea022fbb093b2-frontend-1   paw-smoke-252ea022fbb093b2-frontend   "/docker-entrypoint.…"   frontend   17 seconds ago   Up Less than a second     127.0.0.1:51282->80/tcp
+PASS 3: SPA, API health, admin login, empty animal list
