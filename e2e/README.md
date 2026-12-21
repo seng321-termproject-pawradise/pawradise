@@ -24,3 +24,16 @@ It registers users, submits and approves a shelter, lists a dog with a local ima
 submits and approves an application and verifies Available → Reserved → Adopted.
 After handover it reopens animal management to check that the state persisted
 and that a second handover is unavailable. Failure screenshots go to test-results/.
+
+## Business rules and CI
+
+The rules suite checks role redirects and logout, dog apartment permission
+(BR-06), duplicate pending requests and reapplication (K23), and the effect
+of a ban and unban on a pending application and login (BR-07).
+
+CI runs Chromium on pull requests and publishes the playwright-report artifact.
+Open playwright-report/index.html or parse results/junit.xml after a local run.
+Use E2E_MATRIX=1 on Windows for the optional compatibility run. Install Chrome
+and Edge locally and run `npx playwright install firefox webkit` first.
+Chromium, Firefox and WebKit cover mobile, tablet and desktop. Installed
+Chrome and Edge cover desktop. WebKit is not a Safari certification.
