@@ -400,7 +400,7 @@ flowchart LR
 | API Modules | `api/*.js` | One module per resource (animals, applications, shelters, admin users, …), mapped to the OpenAPI operations. |
 | Pages | `pages/` | One page per screen; forms validate input before sending (for example the BR-06 document fields), and the API validates it again. |
 
-Role access follows `docs/09-ui-ux.md`. The Admin can open Screen 9 to archive listings and Screen 14 to see the history (K25). Shelter Owners cannot open Screens 3 – 4 yet; this is the most restrictive choice until the Product Owner decides (open item V2, marked in `routeAccess.js`).
+Role access follows `docs/09-ui-ux.md`. The Admin can open Screen 9 to archive listings and Screen 14 to see the history (K25). Shelter Owners cannot open Screens 3 – 4 (V2, also decided in K25); they see their own animals on Screen 9.
 
 ---
 
@@ -1079,4 +1079,4 @@ Each decision in Section 2 was taken for the size and scope of this project. The
 | Modular monolith (ADR-01) | One transaction across modules; module boundaries are kept by convention and review | Example: the Admin User Service rejects applications through its own repository instead of the Application Service (Section 5.2) | Enforce import rules with a linter if the team grows |
 | Tests on SQLite in the main CI job | Fast tests without a database server | SQLite does not lock rows, so locking is proven only by the MySQL job (Section 11.4) | – |
 | External URLs for images and documents | No file storage, upload or virus scanning in the system | A link can break; the frontend shows a placeholder image | File storage service with upload validation |
-| Open items | OI-01: no transition out of Reserved if the handover does not happen. V2: Shelter Owners cannot open Screens 3 – 4. Safari was not tested (WebKit only). | Recorded in `docs/02-vision-boundary.md`, `routeAccess.js` and `docs/12-final-test-report.md` | Product Owner decision; test on macOS Safari |
+| Open items | OI-01: no transition out of Reserved if the handover does not happen. Safari was not tested (WebKit only). | Recorded in `docs/02-vision-boundary.md` and `docs/12-final-test-report.md` | Product Owner decision; test on macOS Safari |
