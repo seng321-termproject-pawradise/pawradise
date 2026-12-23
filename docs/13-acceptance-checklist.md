@@ -21,7 +21,7 @@
 | **US-09** | Approved Shelter Owner records handover for `Reserved` animal (`200`, `Adopted`, `ownerAdopterId` set); `Available`/`Adopted`/`Archived` returns `409` | **Pass** | Verified on Screens 9 & 15 (`/shelter/animals/:id/handover`) |
 | **US-10** | Authenticated user browses `Available` animals and filters by `species` and `minAge`/`maxAge` (`200`); broken image URL shows fallback; unauthenticated (`401`) | **Pass** | Verified on Screen 3 (`/animals`) |
 | **US-11** | Authenticated user views animal detail (`200`, characteristics, `imageUrls`, `status`); unknown ID (`404`); unauthenticated (`401`) | **Pass** | Verified on Screen 4 (`/animals/:id`) |
-| **US-12** | Adopter submits application (`201`, `Pending`); dog + `livesInApartment: true` without `APARTMENT_PERMISSION` (`422`, BR-06); duplicate `Pending` (`409`, K23); banned user (`403`) | **Pass (with note)** | Application submission (`201`) and duplicate check (`409`) work; `BR-06` missing `APARTMENT_PERMISSION` is enforced at approval (`FR-20` / `US-14` → `422`) rather than submission (`FR-16`) |
+| **US-12** | Adopter submits application (`201`, `Pending`); dog + `livesInApartment: true` without `APARTMENT_PERMISSION` (`422`, BR-06); duplicate `Pending` (`409`, K23); banned user (`403`) | **Pass** | Verified on Screen 5 (`/animals/:id/apply`); `BR-06` (`422` for Dog + apartment without `APARTMENT_PERMISSION`), `201`, and `409` (`K23`) confirmed |
 | **US-13** | Adopter tracks own applications (`200`) and withdraws `Pending` application (`200`, `Withdrawn`); non-Pending withdraw (`409`) | **Pass** | Verified on Screens 6–7 (`/my-applications`) |
 | **US-14** | Shelter Owner views own shelter applications (`200`), approves 1 (`200`, animal `Reserved`, competitors auto-`Rejected`, BR-02); quota >= 3 (`422`, BR-08); manual reject (`200`) | **Pass** | Verified on Screens 12–13 (`/shelter/applications`) |
 | **US-15** | Animal & Application status transitions recorded in immutable history (`200` on `GET /animals/{id}/status-history` and `GET /applications/{id}`) | **Pass** | Verified on Screen 14 (`/shelter/animals/:id/history`) |
@@ -29,5 +29,5 @@
 ---
 
 ## 2. Summary of Findings (Code Freeze: December 23, 2026)
-- **Result:** 15 / 15 user stories verified end-to-end on the live `docker compose up --build` stack (`14 Pass`, `1 Pass with note`).
-- **Observation (`US-12` / `BR-06`):** Submitting a dog adoption application with `livesInApartment: true` without `APARTMENT_PERMISSION` is accepted at submission (`201 Pending`) and blocked at approval (`FR-20` / `US-14` → `422`). No blocking defects found for MVP / demo.
+- **Result:** 15 / 15 user stories verified end-to-end on the live `docker compose up --build` stack (`15 Pass`, `0 Fail`).
+- **Notes:** All MVP acceptance criteria, business rules (`BR-02`, `BR-06`, `BR-07`, `BR-08`, `K2`, `K23`), and error codes passed without blocking defects.
