@@ -166,7 +166,7 @@ jobs:
 
   sonar:
     name: SonarQube Cloud analysis
-    needs: backend
+    needs: [backend, frontend]
     runs-on: ubuntu-latest
     # Pull requests from forks get no secrets; the analysis needs SONAR_TOKEN.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -182,6 +182,13 @@ jobs:
         with:
           name: backend-coverage-report
           path: backend
+
+      # lcov.info names the files as frontend/src/... (see the frontend job).
+      - name: Download frontend coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-coverage-report
+          path: frontend/coverage
 
       - name: Analyze with SonarQube Cloud
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
@@ -207,18 +214,27 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Lint (ESLint)
         run: npm run lint
 
-      - name: Unit tests (node:test)
+      - name: Unit tests (node:test) with coverage
         run: |
-          mkdir -p test-results
+          mkdir -p test-results coverage
           npm run test:ci
+          # node writes the paths relative to frontend/; SonarQube reads them from the repository root.
+          sed -i 's#^SF:#SF:frontend/#' coverage/lcov.info
 
       - name: Build
         run: npm run build
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage-report
+          path: frontend/coverage/lcov.info
+          if-no-files-found: error
 
       - name: Upload test report
         if: always()

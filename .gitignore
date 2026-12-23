@@ -24,3 +24,5 @@ htmlcov/
 *.db
 # Test reports (CI artifacts)
 test-results/
+# Frontend coverage report (CI artifact for SonarQube Cloud)
+frontend/coverage/
