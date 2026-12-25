@@ -2,8 +2,9 @@
 
 import pytest
 from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
-from app.models import AnimalStatusHistory, ApplicationStatusHistory, User
+from app.models import Animal, AnimalStatusHistory, Application, ApplicationStatusHistory, User
 from app.models.enums import AnimalStatus, ApplicationStatus, ShelterStatus, UserRole
 from app.services import handover_service
 from tests.factories import auth_header, make_animal, make_application, make_shelter, make_user
@@ -202,3 +203,33 @@ def test_service_rolls_back_on_error(db_session, data):
 
     assert not db_session.dirty and not db_session.new
     assert history_count(db_session) == 0
+
+
+def test_failure_after_the_first_write_rolls_back_both_changes(db_session, data, monkeypatch):
+    """The application change and its history row are written to the database first; if the
+    second history write fails, nothing of the cancellation may remain (one transaction)."""
+    animal_id = data["animal"].id
+    approved_id = data["approved"].id
+    rejected_id = data["rejected"].id
+
+    def failing_animal_history(*args, **kwargs):
+        # Send the pending changes as SQL first, so the rollback has real writes to undo.
+        db_session.flush()
+        raise RuntimeError("history write failed")
+
+    monkeypatch.setattr(
+        handover_service.history_repository, "record_animal_change", failing_animal_history
+    )
+
+    with pytest.raises(RuntimeError, match="history write failed"):
+        handover_service.cancel_reservation(db_session, data["shelter"], data["owner"], animal_id)
+
+    # The service must have rolled back: no transaction may stay open.
+    assert not db_session.in_transaction()
+
+    # A fresh session reads the database state.
+    with Session(db_session.get_bind()) as fresh:
+        assert fresh.get(Animal, animal_id).status == AnimalStatus.RESERVED
+        assert fresh.get(Application, approved_id).status == ApplicationStatus.APPROVED
+        assert fresh.get(Application, rejected_id).status == ApplicationStatus.REJECTED
+        assert history_count(fresh) == 0
