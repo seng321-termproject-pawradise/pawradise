@@ -23,6 +23,27 @@ Recruit five representative users. Use anonymous codes P1 through P5 and a clean
 | C | Approved owner, eligible Pending application for a second animal | Accept the adoption request for this animal. | Approved application and Reserved animal. |
 | D | New owner without a shelter, synthetic details card | Submit your shelter for registration review using the details provided. | Shelter status Pending. |
 
+**Dataset for each participant.** Run these commands on a disposable test stack only: `docker compose down -v` deletes the `mysql_data` volume and every record in it, so never use it on a stack whose data must be kept. Then start the stack and create the synthetic data with `qa/usability_setup.py`. The script uses only the public API, refuses to run if the database already contains animals, and prints the moderator card for tasks A–D. It signs in as the Admin with `ADMIN_EMAIL` and `ADMIN_PASSWORD`; pass the same values that Docker Compose reads from `.env`.
+
+```powershell
+docker compose down -v
+docker compose up --build -d --wait
+$env:ADMIN_EMAIL = "<ADMIN_EMAIL from .env>"
+$env:ADMIN_PASSWORD = "<ADMIN_PASSWORD from .env>"
+python qa/usability_setup.py
+```
+
+On Linux or macOS: `ADMIN_EMAIL=... ADMIN_PASSWORD=... python3 qa/usability_setup.py`. `PAWRADISE_URL` (default `http://localhost`) points the script at another address.
+
 Use [the worksheet](participants.csv). Enter yes or no for completion, assistance and abandonment. Record errors and elapsed seconds separately. A success requires correct completion without assistance or abandonment. Score each task independently. At least four of five users must succeed on **each** task. Never average across tasks. Keep navigation and visual inspection against the approved designs separate from participant scoring.
 
-**Participant status** — not executed. Never count automated runs as participants.
+**Participant status** — executed on 24 Dec 2026 by Işıl Gültekin (moderator) with five participants (P1–P5) from outside the team who had not used Pawradise before. The stack was reset with `docker compose down -v` and `qa/usability_setup.py` before each participant. Never count automated runs as participants.
+
+| Task | Successes (target ≥ 4/5) | Median time | Range | Result |
+| --- | --- | --- | --- | --- |
+| A · create an adopter account and sign in | 5/5 | 51 s | 40–67 s | Pass |
+| B · apply to adopt Luna (house) | 5/5 | 37 s | 20–45 s | Pass |
+| C · accept the adoption request | 5/5 | 10 s | 8–17 s | Pass |
+| D · submit the shelter for review | 5/5 | 52 s | 40–60 s | Pass |
+
+All tasks met the 4/5 target; no participant needed assistance or abandoned a task, and no errors were recorded. In task B no participant uploaded a document (none is required for a cat and a house) and three of five wrote an optional note. Task A time is sign-up plus sign-in. Raw results: [participants.csv](participants.csv).
