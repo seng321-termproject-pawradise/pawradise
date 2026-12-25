@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { listShelterRequests } from '../../api/adminShelters'
 import { archiveAnimal, listShelterAnimals } from '../../api/animals'
 import { ROLES } from '../../auth/roles'
 import { useAuth } from '../../auth/useAuth'
@@ -8,11 +9,13 @@ import AnimalStatusBadge from '../../components/AnimalStatusBadge'
 import ErrorBanner from '../../components/errors/ErrorBanner'
 import ErrorState from '../../components/errors/ErrorState'
 import './AnimalManagement.css'
+import { shelterLabel, shelterNameMap } from './shelterNames'
 
 // Screen 9 – Animal Management (docs/assets/ui-ux/screens/09-animal-management.png).
 // "All" sends no status param, so the API returns every status (K22): a Shelter Owner gets the
 // animals of their own shelter, an Admin gets all animals.
 // K25: an Admin only archives and views the history; Add, Edit and Handover are Shelter Owner actions.
+// #182: an Admin also sees the shelter of each animal (name from the Approved shelters).
 const TABS = ['All', 'Available', 'Reserved', 'Adopted', 'Archived']
 
 function formatAge(years) {
@@ -29,6 +32,7 @@ export default function AnimalManagement() {
   const [actionError, setActionError] = useState(null)
   const [toArchive, setToArchive] = useState(null)
   const [archiving, setArchiving] = useState(false)
+  const [shelterNames, setShelterNames] = useState(() => new Map())
 
   const requestKey = `${tab}:${reloadCount}`
   const loading = result.key !== requestKey
@@ -43,6 +47,19 @@ export default function AnimalManagement() {
       cancelled = true
     }
   }, [tab, requestKey])
+
+  useEffect(() => {
+    if (!isAdmin) return undefined
+    let cancelled = false
+    listShelterRequests('Approved')
+      .then((shelters) => !cancelled && setShelterNames(shelterNameMap(shelters)))
+      .catch(() => {
+        // Optional data: without the list the Shelter column shows "Shelter #<id>".
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isAdmin])
 
   const { animals, error: loadError } = result
 
@@ -109,6 +126,7 @@ export default function AnimalManagement() {
               <tr>
                 <th>Photo</th>
                 <th>Name</th>
+                {isAdmin && <th>Shelter</th>}
                 <th>Species</th>
                 <th>Age</th>
                 <th>Status</th>
@@ -128,6 +146,7 @@ export default function AnimalManagement() {
                     )}
                   </td>
                   <td className="manage-name">{animal.name}</td>
+                  {isAdmin && <td>{shelterLabel(shelterNames, animal.shelterId)}</td>}
                   <td>{animal.species}</td>
                   <td>{formatAge(animal.ageYears)}</td>
                   <td>
