@@ -1,0 +1,156 @@
+<testsuites id="" name="" tests="55" failures="0" skipped="0" errors="0" time="149.145654">
+<testsuite name="adoption.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="chromium-360" tests="1" failures="0" skipped="0" time="4.172" errors="0">
+<testcase name="an approved shelter can publish a dog, accept an application and record handover" classname="adoption.spec.js" time="4.172">
+</testcase>
+</testsuite>
+<testsuite name="rules.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="chromium-360" tests="4" failures="0" skipped="0" time="13.732" errors="0">
+<testcase name="adopters cannot access owner or admin routes and logout ends access" classname="rules.spec.js" time="1.421">
+</testcase>
+<testcase name="BR-06 requires apartment permission for a dog before approval" classname="rules.spec.js" time="3.636">
+</testcase>
+<testcase name="K23 rejects a duplicate with 409 and allows reapplication after withdrawal and rejection" classname="rules.spec.js" time="4.077">
+</testcase>
+<testcase name="BR-07 ban rejects a pending application, blocks login and unban preserves rejection" classname="rules.spec.js" time="4.598">
+</testcase>
+</testsuite>
+<testsuite name="adoption.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="chromium-768" tests="1" failures="0" skipped="0" time="3.917" errors="0">
+<testcase name="an approved shelter can publish a dog, accept an application and record handover" classname="adoption.spec.js" time="3.917">
+</testcase>
+</testsuite>
+<testsuite name="rules.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="chromium-768" tests="4" failures="0" skipped="0" time="14.215" errors="0">
+<testcase name="adopters cannot access owner or admin routes and logout ends access" classname="rules.spec.js" time="1.162">
+</testcase>
+<testcase name="BR-06 requires apartment permission for a dog before approval" classname="rules.spec.js" time="3.729">
+</testcase>
+<testcase name="K23 rejects a duplicate with 409 and allows reapplication after withdrawal and rejection" classname="rules.spec.js" time="4.691">
+</testcase>
+<testcase name="BR-07 ban rejects a pending application, blocks login and unban preserves rejection" classname="rules.spec.js" time="4.633">
+</testcase>
+</testsuite>
+<testsuite name="adoption.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="chromium-1440" tests="1" failures="0" skipped="0" time="4.436" errors="0">
+<testcase name="an approved shelter can publish a dog, accept an application and record handover" classname="adoption.spec.js" time="4.436">
+</testcase>
+</testsuite>
+<testsuite name="rules.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="chromium-1440" tests="4" failures="0" skipped="0" time="14.679" errors="0">
+<testcase name="adopters cannot access owner or admin routes and logout ends access" classname="rules.spec.js" time="1.163">
+</testcase>
+<testcase name="BR-06 requires apartment permission for a dog before approval" classname="rules.spec.js" time="3.805">
+</testcase>
+<testcase name="K23 rejects a duplicate with 409 and allows reapplication after withdrawal and rejection" classname="rules.spec.js" time="4.408">
+</testcase>
+<testcase name="BR-07 ban rejects a pending application, blocks login and unban preserves rejection" classname="rules.spec.js" time="5.303">
+</testcase>
+</testsuite>
+<testsuite name="adoption.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="firefox-360" tests="1" failures="0" skipped="0" time="7.127" errors="0">
+<testcase name="an approved shelter can publish a dog, accept an application and record handover" classname="adoption.spec.js" time="7.127">
+</testcase>
+</testsuite>
+<testsuite name="rules.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="firefox-360" tests="4" failures="0" skipped="0" time="25.223" errors="0">
+<testcase name="adopters cannot access owner or admin routes and logout ends access" classname="rules.spec.js" time="1.908">
+</testcase>
+<testcase name="BR-06 requires apartment permission for a dog before approval" classname="rules.spec.js" time="6.422">
+</testcase>
+<testcase name="K23 rejects a duplicate with 409 and allows reapplication after withdrawal and rejection" classname="rules.spec.js" time="8.494">
+</testcase>
+<testcase name="BR-07 ban rejects a pending application, blocks login and unban preserves rejection" classname="rules.spec.js" time="8.399">
+</testcase>
+</testsuite>
+<testsuite name="adoption.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="firefox-768" tests="1" failures="0" skipped="0" time="7.849" errors="0">
+<testcase name="an approved shelter can publish a dog, accept an application and record handover" classname="adoption.spec.js" time="7.849">
+</testcase>
+</testsuite>
+<testsuite name="rules.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="firefox-768" tests="4" failures="0" skipped="0" time="24.885" errors="0">
+<testcase name="adopters cannot access owner or admin routes and logout ends access" classname="rules.spec.js" time="3.308">
+</testcase>
+<testcase name="BR-06 requires apartment permission for a dog before approval" classname="rules.spec.js" time="7.474">
+</testcase>
+<testcase name="K23 rejects a duplicate with 409 and allows reapplication after withdrawal and rejection" classname="rules.spec.js" time="6.956">
+</testcase>
+<testcase name="BR-07 ban rejects a pending application, blocks login and unban preserves rejection" classname="rules.spec.js" time="7.147">
+</testcase>
+</testsuite>
+<testsuite name="adoption.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="firefox-1440" tests="1" failures="0" skipped="0" time="7" errors="0">
+<testcase name="an approved shelter can publish a dog, accept an application and record handover" classname="adoption.spec.js" time="7">
+</testcase>
+</testsuite>
+<testsuite name="rules.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="firefox-1440" tests="4" failures="0" skipped="0" time="20.352" errors="0">
+<testcase name="adopters cannot access owner or admin routes and logout ends access" classname="rules.spec.js" time="2.929">
+</testcase>
+<testcase name="BR-06 requires apartment permission for a dog before approval" classname="rules.spec.js" time="4.911">
+</testcase>
+<testcase name="K23 rejects a duplicate with 409 and allows reapplication after withdrawal and rejection" classname="rules.spec.js" time="5.835">
+</testcase>
+<testcase name="BR-07 ban rejects a pending application, blocks login and unban preserves rejection" classname="rules.spec.js" time="6.677">
+</testcase>
+</testsuite>
+<testsuite name="adoption.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="webkit-360" tests="1" failures="0" skipped="0" time="6.137" errors="0">
+<testcase name="an approved shelter can publish a dog, accept an application and record handover" classname="adoption.spec.js" time="6.137">
+</testcase>
+</testsuite>
+<testsuite name="rules.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="webkit-360" tests="4" failures="0" skipped="0" time="21.8" errors="0">
+<testcase name="adopters cannot access owner or admin routes and logout ends access" classname="rules.spec.js" time="1.828">
+</testcase>
+<testcase name="BR-06 requires apartment permission for a dog before approval" classname="rules.spec.js" time="5.428">
+</testcase>
+<testcase name="K23 rejects a duplicate with 409 and allows reapplication after withdrawal and rejection" classname="rules.spec.js" time="7.221">
+</testcase>
+<testcase name="BR-07 ban rejects a pending application, blocks login and unban preserves rejection" classname="rules.spec.js" time="7.323">
+</testcase>
+</testsuite>
+<testsuite name="adoption.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="webkit-768" tests="1" failures="0" skipped="0" time="5.977" errors="0">
+<testcase name="an approved shelter can publish a dog, accept an application and record handover" classname="adoption.spec.js" time="5.977">
+</testcase>
+</testsuite>
+<testsuite name="rules.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="webkit-768" tests="4" failures="0" skipped="0" time="20.527" errors="0">
+<testcase name="adopters cannot access owner or admin routes and logout ends access" classname="rules.spec.js" time="1.933">
+</testcase>
+<testcase name="BR-06 requires apartment permission for a dog before approval" classname="rules.spec.js" time="5.347">
+</testcase>
+<testcase name="K23 rejects a duplicate with 409 and allows reapplication after withdrawal and rejection" classname="rules.spec.js" time="6.513">
+</testcase>
+<testcase name="BR-07 ban rejects a pending application, blocks login and unban preserves rejection" classname="rules.spec.js" time="6.734">
+</testcase>
+</testsuite>
+<testsuite name="adoption.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="webkit-1440" tests="1" failures="0" skipped="0" time="5.904" errors="0">
+<testcase name="an approved shelter can publish a dog, accept an application and record handover" classname="adoption.spec.js" time="5.904">
+</testcase>
+</testsuite>
+<testsuite name="rules.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="webkit-1440" tests="4" failures="0" skipped="0" time="21.44" errors="0">
+<testcase name="adopters cannot access owner or admin routes and logout ends access" classname="rules.spec.js" time="1.862">
+</testcase>
+<testcase name="BR-06 requires apartment permission for a dog before approval" classname="rules.spec.js" time="5.366">
+</testcase>
+<testcase name="K23 rejects a duplicate with 409 and allows reapplication after withdrawal and rejection" classname="rules.spec.js" time="6.833">
+</testcase>
+<testcase name="BR-07 ban rejects a pending application, blocks login and unban preserves rejection" classname="rules.spec.js" time="7.379">
+</testcase>
+</testsuite>
+<testsuite name="adoption.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="chrome" tests="1" failures="0" skipped="0" time="3.961" errors="0">
+<testcase name="an approved shelter can publish a dog, accept an application and record handover" classname="adoption.spec.js" time="3.961">
+</testcase>
+</testsuite>
+<testsuite name="rules.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="chrome" tests="4" failures="0" skipped="0" time="15.409" errors="0">
+<testcase name="adopters cannot access owner or admin routes and logout ends access" classname="rules.spec.js" time="1.251">
+</testcase>
+<testcase name="BR-06 requires apartment permission for a dog before approval" classname="rules.spec.js" time="4.211">
+</testcase>
+<testcase name="K23 rejects a duplicate with 409 and allows reapplication after withdrawal and rejection" classname="rules.spec.js" time="4.932">
+</testcase>
+<testcase name="BR-07 ban rejects a pending application, blocks login and unban preserves rejection" classname="rules.spec.js" time="5.015">
+</testcase>
+</testsuite>
+<testsuite name="adoption.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="msedge" tests="1" failures="0" skipped="0" time="4.651" errors="0">
+<testcase name="an approved shelter can publish a dog, accept an application and record handover" classname="adoption.spec.js" time="4.651">
+</testcase>
+</testsuite>
+<testsuite name="rules.spec.js" timestamp="2026-12-19T16:24:10.597Z" hostname="msedge" tests="4" failures="0" skipped="0" time="14.094" errors="0">
+<testcase name="adopters cannot access owner or admin routes and logout ends access" classname="rules.spec.js" time="1.465">
+</testcase>
+<testcase name="BR-06 requires apartment permission for a dog before approval" classname="rules.spec.js" time="4.353">
+</testcase>
+<testcase name="K23 rejects a duplicate with 409 and allows reapplication after withdrawal and rejection" classname="rules.spec.js" time="3.923">
+</testcase>
+<testcase name="BR-07 ban rejects a pending application, blocks login and unban preserves rejection" classname="rules.spec.js" time="4.353">
+</testcase>
+</testsuite>
+</testsuites>

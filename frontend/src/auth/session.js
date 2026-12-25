@@ -151,13 +151,11 @@ function readStoredSession() {
 
 function newSessionId() {
   const cryptoApi = globalThis.crypto
-  // randomUUID exists only in secure contexts (HTTPS or localhost).
-  if (typeof cryptoApi?.randomUUID === 'function') return cryptoApi.randomUUID()
-  if (typeof cryptoApi?.getRandomValues === 'function') {
-    const bytes = cryptoApi.getRandomValues(new Uint8Array(16))
-    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
-  }
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+  // randomUUID exists only in secure contexts (HTTPS or localhost); getRandomValues exists in
+  // every supported browser, also over plain HTTP, so no Math.random fallback is needed.
+  if (typeof cryptoApi.randomUUID === 'function') return cryptoApi.randomUUID()
+  const bytes = cryptoApi.getRandomValues(new Uint8Array(16))
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
 // --- state changes ----------------------------------------------------------------------

@@ -2,10 +2,15 @@ from sqlalchemy.orm import Session
 
 from app.core.deps import load_approved_shelter
 from app.core.errors import BadRequest, Conflict, Forbidden, NotFound
-from app.models.enums import AnimalStatus, ShelterStatus, UserRole
+from app.models.enums import AnimalStatus, ApplicationStatus, ShelterStatus, UserRole
 from app.models.shelter_profile import ShelterProfile
 from app.models.user import User
-from app.repositories import application_repository, shelter_repository
+from app.repositories import (
+    application_repository,
+    history_repository,
+    shelter_repository,
+    user_repository,
+)
 from app.repositories.animal_repository import AnimalRepository
 from app.schemas.animal import AnimalOut, AnimalUpdate, NewAnimal
 
@@ -100,6 +105,10 @@ class AnimalService:
         return AnimalOut.model_validate(updated)
 
     def archive_animal(self, current_user: User, animal_id: int) -> AnimalOut:
+        # K20: users first. Archiving rejects the Pending applications of the animal, so their
+        # adopters are locked before the animal, like in approve.
+        for adopter_id in sorted(application_repository.pending_adopter_ids(self.db, animal_id)):
+            user_repository.get_for_update(self.db, adopter_id)
         animal = application_repository.lock_animal(self.db, animal_id)
         if animal is None:
             raise NotFound("Animal not found.")
@@ -115,6 +124,15 @@ class AnimalService:
 
         if animal.status != AnimalStatus.AVAILABLE:
             raise Conflict("Only Available animal listings can be archived.")
+
+        # An archived animal can never be adopted, so its Pending applications are rejected
+        # in the same transaction (section 9.2 of the architecture document).
+        for application in application_repository.lock_pending_for_animal(self.db, animal.id):
+            history_repository.record_application_change(
+                self.db, application.id, application.status,
+                ApplicationStatus.REJECTED, current_user.id,
+            )
+            application.status = ApplicationStatus.REJECTED
 
         archived = self.repo.archive_animal(animal, changed_by_user_id=current_user.id)
         return AnimalOut.model_validate(archived)
