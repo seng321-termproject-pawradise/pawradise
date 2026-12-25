@@ -1,7 +1,4 @@
-"""US-13 (FR-17, FR-18): application detail and withdrawal.
-
-The Adopter list of FR-17 is already served by GET /api/applications (US-14).
-"""
+"""US-13, US-14 (FR-10, FR-17, FR-18): application list, detail and withdrawal."""
 
 from sqlalchemy.orm import Session
 
@@ -34,6 +31,24 @@ def _check_can_view(db: Session, user: User, application: Application) -> None:
     animal = db.get(Animal, application.animal_id)
     if animal is None or animal.shelter_id != shelter.id:
         raise Forbidden(NOT_YOURS)
+
+
+def list_applications(
+    db: Session,
+    user: User,
+    status: ApplicationStatus | None = None,
+    animal_id: int | None = None,
+) -> list[Application]:
+    """listApplications. FR-17: an Adopter sees their own applications. FR-10: a Shelter Owner
+    sees the applications for the animals of their own approved shelter (K2)."""
+    if user.role == UserRole.ADOPTER:
+        return application_repository.list_applications(
+            db, adopter_id=user.id, status=status, animal_id=animal_id
+        )
+    shelter = load_approved_shelter(db, user)
+    return application_repository.list_applications(
+        db, shelter_id=shelter.id, status=status, animal_id=animal_id
+    )
 
 
 def get_detail(db: Session, user: User, application_id: int) -> ApplicationDetailOut:
