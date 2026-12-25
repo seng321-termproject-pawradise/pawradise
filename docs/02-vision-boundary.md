@@ -254,7 +254,7 @@ According to the consistency rules, these points are reported to the team. Open 
 
 | ID | Issue | Related Items | Status |
 |----|-------|---------------|--------|
-| OI-01 | There is no transition out of Reserved if a handover does not happen, so the animal can stay Reserved forever. | Animal status transitions, BR-04 | Open |
+| OI-01 | There is no transition out of Reserved if a handover does not happen, so the animal can stay Reserved forever. | Animal status transitions, BR-04 | **Closed (K35)** – Only the shelter owner of a Reserved animal with an Approved application can cancel the reservation: the animal returns to Available, the Approved application becomes Rejected, both are recorded in status history, and previously auto-rejected applications remain Rejected. |
 | OI-02 | It was not defined whether Reserved animals (approved, not yet handed over) count toward the limit of three. | BR-08, Scenario 6 | **Closed** – Reserved animals count toward the three-animal limit (Section 5.7). |
 | OI-03 | It was not defined what happens to the pending applications of a user who gets banned. | BR-07, FR-06, FR-20 | **Closed** – Pending applications are automatically rejected when an adopter is banned (Section 5.7). |
 | OI-04 | The statuses of a shelter registration request (for example Pending, Approved, Rejected) are not defined. | FR-03, FR-04 | **Closed** – Pending, Approved, Rejected; only an Approved shelter can manage animals and applications (Section 5.8). |
