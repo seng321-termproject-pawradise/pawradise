@@ -398,6 +398,58 @@ paths:
                 error: CONFLICT
                 message: Handover can only be recorded for a Reserved animal.
 
+  /animals/{animalId}/cancel-reservation:
+    parameters:
+      - $ref: '#/components/parameters/AnimalId'
+    post:
+      tags: [Animals]
+      operationId: cancelReservation
+      summary: Cancel the reservation of a Reserved animal (K35, OI-01)
+      description: >
+        Shelter Owner of the animal's approved shelter only. Use it when the
+        handover will not happen. Allowed transition: Reserved -> Available.
+        The Approved application becomes Rejected. Both changes are recorded
+        in the status history (BR-09). Applications rejected automatically at
+        the approval stay Rejected; their adopters can apply again (K23).
+      responses:
+        '200':
+          description: Reservation cancelled; the animal is now Available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Animal'
+              example:
+                id: 42
+                shelterId: 3
+                name: Pamuk
+                species: Dog
+                breed: Golden Retriever
+                ageYears: 2
+                gender: Female
+                description: Friendly and vaccinated.
+                imageUrls:
+                  - https://images.example.com/animals/pamuk-1.jpg
+                status: Available
+                ownerAdopterId: null
+                createdAt: '2026-11-01T09:00:00Z'
+                updatedAt: '2026-11-16T10:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The animal is not in Reserved status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 409
+                error: CONFLICT
+                message: Only the reservation of a Reserved animal can be cancelled.
+
   /animals/{animalId}/status-history:
     parameters:
       - $ref: '#/components/parameters/AnimalId'
