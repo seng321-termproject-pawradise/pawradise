@@ -1,4 +1,4 @@
-import { apiRequest } from './client'
+import { apiRequest } from './client.js'
 
 // US-09 (FR-12): Reserved -> Adopted. Returns the updated animal.
 export function recordHandover(animalId) {
