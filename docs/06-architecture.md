@@ -3,10 +3,10 @@
 | Item | Value |
 |---|---|
 | Document | `docs/06-architecture.md` |
-| Version | 2.0 |
+| Version | 2.1 |
 | Status | Final (Sprint 4) – aligned with the implemented code |
 | Owner | Işıl Gültekin (Software Architect) |
-| Related issues | #53 (baseline), #163 (alignment with the code) |
+| Related issues | #53 (baseline), #163 (alignment with the code), #193 (cancel reservation, K35) |
 | Related documents | `docs/02-vision-boundary.md`, `api/openapi.yaml`, `docs/07-srs.md`, `docs/08-nfr.md`, `docs/09-ui-ux.md` |
 
 ---
@@ -34,6 +34,7 @@ Decisions after the baseline that shape the architecture:
 | K29 | This document is aligned with the final code | Whole document |
 | K30 | Recovery after a container failure, data persistence, backup and restore | ADR-06, Section 10.2 |
 | K31 – K34 | Traceability, freeze dates, repository rules, Scrum records | Process decisions; not architectural constraints |
+| K35 | Cancel the reservation when the handover does not happen (closes OI-01) | Sections 5.1, 5.2, 9.1, 9.2, 11.1, 12 |
 
 ### 1.3 Technology Stack
 
@@ -278,7 +279,7 @@ flowchart TB
             r_auth["<b>Auth Router</b><br/>auth.py<br/>/api/auth/*"]
             r_shelters["<b>Shelters Router</b><br/>shelters.py<br/>/api/shelters/*"]
             r_animals["<b>Animals Router</b><br/>animals.py<br/>/api/animals"]
-            r_handover["<b>Handover Router</b><br/>handover.py<br/>/api/animals/{id}/handover"]
+            r_handover["<b>Handover Router</b><br/>handover.py<br/>/api/animals/{id}/handover,<br/>/api/animals/{id}/cancel-reservation"]
             r_history["<b>Status History Router</b><br/>status_history.py<br/>/api/animals/{id}/status-history"]
             r_apps["<b>Applications Router</b><br/>applications.py<br/>/api/applications/*"]
             r_admin_sh["<b>Admin Shelter Router</b><br/>admin_shelter.py<br/>/api/admin/shelters/*"]
@@ -291,7 +292,7 @@ flowchart TB
             s_auth["<b>Auth Service</b><br/>auth_service.py<br/>Register, login, bcrypt, JWT"]
             s_shelters["<b>Shelter Service</b><br/>shelter_service.py<br/>Own shelter profile"]
             s_animals["<b>Animal Service</b><br/>animal_service.py<br/>Listings, K22 filters, archive"]
-            s_handover["<b>Handover Service</b><br/>handover_service.py<br/>Reserved → Adopted"]
+            s_handover["<b>Handover Service</b><br/>handover_service.py<br/>Reserved → Adopted;<br/>cancel: Reserved → Available"]
             s_history["<b>Status History Service</b><br/>status_history_service.py<br/>Reads animal history"]
             s_apps["<b>Application Service</b><br/>application_service.py<br/>Submit, approve, reject;<br/>locking, BR-02 – BR-08, K23"]
             s_track["<b>Application Tracking Service</b><br/>application_tracking_service.py<br/>Detail with history, withdraw"]
@@ -335,7 +336,7 @@ flowchart TB
 | Auth Router | `routers/auth.py` | Router | Registration, login and logout endpoints | `registerUser`, `loginUser`, `logoutUser` | FR-01 |
 | Shelters Router | `routers/shelters.py` | Router | Shelter profile of the current Shelter Owner | `createShelterProfile`, `getMyShelterProfile`, `updateMyShelterProfile` | FR-03, FR-07 |
 | Animals Router | `routers/animals.py` | Router | Animal listing, detail, create, update and archive | `listAnimals`, `getAnimal`, `createAnimal`, `updateAnimal`, `archiveAnimal` | FR-05, FR-08, FR-09, FR-13 – FR-15 |
-| Handover Router | `routers/handover.py` | Router | Physical handover endpoint | `recordHandover` | FR-12 |
+| Handover Router | `routers/handover.py` | Router | Physical handover and cancel reservation endpoints | `recordHandover`, `cancelReservation` | FR-12, K35 |
 | Status History Router | `routers/status_history.py` | Router | Animal status history endpoint | `getAnimalStatusHistory` | FR-21 |
 | Applications Router | `routers/applications.py` | Router | Application endpoints for adopters and shelter owners | `submitApplication`, `listApplications`, `getApplication`, `withdrawApplication`, `approveApplication`, `rejectApplication` | FR-10, FR-11, FR-16 – FR-20 |
 | Admin Shelter Router | `routers/admin_shelter.py` | Router | Shelter registration review (Admin only) | `listShelterRegistrationRequests`, `approveShelterRegistration`, `rejectShelterRegistration` | FR-03, FR-04 |
@@ -344,7 +345,7 @@ flowchart TB
 | Auth Service | `services/auth_service.py` | Service | Creates users with bcrypt password hashes, verifies credentials, issues 30-minute JWT access tokens | – | FR-01, NFR-02 |
 | Shelter Service | `services/shelter_service.py` | Service | Creates and updates the Shelter Owner's own profile (one profile per owner, 409 on a second) | – | FR-03, FR-07 |
 | Animal Service | `services/animal_service.py` | Service | Creates and updates listings; lists animals with the role rules of K22; archives listings (owner or Admin, K25) | – | FR-05, FR-08, FR-09, FR-13 – FR-15 |
-| Handover Service | `services/handover_service.py` | Service | Records handover: locks the approved adopter, then the animal (K20); Reserved → Adopted; sets `ownerAdopterId` | – | FR-12 |
+| Handover Service | `services/handover_service.py` | Service | Records handover: locks the approved adopter, then the animal (K20); Reserved → Adopted; sets `ownerAdopterId`. Cancels a reservation (K35): locks the approved adopter, the animal, then the application (K20); Reserved → Available and Approved → Rejected | – | FR-12, K35 |
 | Status History Service | `services/status_history_service.py` | Service | Reads the animal status history for the owning shelter or an Admin; maps rows to `StatusChange` (ADR-07) | – | FR-21 |
 | Application Service | `services/application_service.py` | Service | Submits applications (BR-06, K23); approves with row locking (ADR-04), document and BR-08 checks and auto-rejection of competing applications (BR-02); rejects applications | – | FR-10, FR-11, FR-16, FR-19, FR-20 |
 | Application Tracking Service | `services/application_tracking_service.py` | Service | Returns an application with its documents and status history to its adopter or owning shelter; withdraws Pending applications (BR-03) | – | FR-17, FR-18, FR-21 |
@@ -356,7 +357,7 @@ flowchart TB
 
 - Routers call only services and security dependencies; they never access repositories directly.
 - Services own the transaction boundary. A service that changes a status inserts the history record through the repositories inside the same transaction, so a status change and its history record are committed together (BR-09). The Status History Service only reads.
-- Every service that changes an application's status locks the affected adopters first, then the animal, then the application (K20). This applies to approve, reject, withdraw, ban and handover.
+- Every service that changes an application's status locks the affected adopters first, then the animal, then the application (K20). This applies to approve, reject, withdraw, ban, archive, handover and cancel reservation.
 - A service may use the repositories of another module (for example, the Admin User Service locks Pending applications through its repository, and the Animal Service locks the animal with `application_repository.lock_animal`) but never calls another module's router.
 - A common exception handler converts service errors into the error body `{status, error, message}` with the status codes defined in the OpenAPI contract (400, 401, 403, 404, 409, 422).
 
@@ -866,6 +867,7 @@ stateDiagram-v2
     [*] --> Available: createAnimal (FR-08)
     Available --> Reserved: approveApplication (FR-11, BR-02, BR-04)
     Reserved --> Adopted: recordHandover (FR-12, sets ownerAdopterId)
+    Reserved --> Available: cancelReservation (K35)
     Available --> Archived: archiveAnimal (FR-05, FR-09)
     Adopted --> [*]
     Archived --> [*]
@@ -876,9 +878,10 @@ stateDiagram-v2
 | – → Available | `createAnimal` | Shelter profile Approved (K2) |
 | Available → Reserved | `approveApplication` | Inside the approval transaction (Section 8.2) |
 | Reserved → Adopted | `recordHandover` | Physical handover; sets `ownerAdopterId` (BR-04) |
+| Reserved → Available | `cancelReservation` | Owning shelter only, when the handover will not happen (K35). The Approved application becomes Rejected in the same transaction (Section 9.2). |
 | Available → Archived | `archiveAnimal` | Owning shelter or Admin (moderation, FR-05; Admin from Screen 9, K25). Pending applications for the animal are rejected in the same transaction (Section 9.2). |
 
-Adopted and Archived are final states. Reserved and Adopted animals cannot be archived. No transition out of Reserved is defined when a handover does not happen; this is still open issue OI-01 (`docs/02-vision-boundary.md`, Section 11) and will be added here once the team decides.
+Adopted and Archived are final states. Reserved and Adopted animals cannot be archived. If the handover does not happen, the shelter owner cancels the reservation and the animal is Available again (K35, closes OI-01 in `docs/02-vision-boundary.md`, Section 11).
 
 ### 9.2 Adoption Application
 
@@ -892,6 +895,7 @@ stateDiagram-v2
     Pending --> Rejected: automatic – adopter banned (BR-07)
     Pending --> Rejected: automatic – animal archived (FR-05, FR-09)
     Pending --> Withdrawn: withdrawApplication (FR-18, BR-03)
+    Approved --> Rejected: cancelReservation (K35)
     Approved --> [*]
     Rejected --> [*]
     Withdrawn --> [*]
@@ -906,8 +910,9 @@ stateDiagram-v2
 | Pending → Rejected | automatic | The adopter is banned (BR-07) |
 | Pending → Rejected | automatic | The animal is archived; the archive transaction locks the affected adopters first (K20) |
 | Pending → Withdrawn | `withdrawApplication` | Only the adopter who submitted it (BR-03) |
+| Approved → Rejected | `cancelReservation` | Owning shelter cancels the reservation of the Reserved animal (K35). Applications rejected earlier stay Rejected. |
 
-Only Pending applications can change status; Approved, Rejected and Withdrawn are final. A final application does not block a new one: after Withdrawn or Rejected, the adopter can apply for the same animal again as long as it is Available (K23).
+Only Pending applications can change status, with one exception: an Approved application becomes Rejected when its reservation is cancelled (K35). Rejected and Withdrawn are final; Approved is final once the handover is recorded. A final application does not block a new one: after Withdrawn or Rejected, the adopter can apply for the same animal again as long as it is Available (K23).
 
 ### 9.3 Shelter Registration
 
@@ -1009,7 +1014,7 @@ Each functional requirement (official list FR-01 – FR-21, see `docs/02-vision-
 | FR-09 | Update or archive animal listings | Animals Router | Animal Service | `updateAnimal`, `archiveAnimal` | `animals`, `animal_images`, `animal_status_history` |
 | FR-10 | View adoption applications | Applications Router | Application Tracking Service | `listApplications`, `getApplication` | `applications`, `application_documents` |
 | FR-11 | Approve or reject adoption applications | Applications Router | Application Service | `approveApplication`, `rejectApplication` | `animals`, `users` (lock), `applications`, both history tables |
-| FR-12 | Mark an approved animal as adopted after handover | Handover Router | Handover Service | `recordHandover` | `animals`, `animal_status_history` |
+| FR-12 | Mark an approved animal as adopted after handover | Handover Router | Handover Service | `recordHandover`; `cancelReservation` if the handover does not happen (K35) | `animals`, `users` (lock), `applications`, both history tables |
 | FR-13 | View available animals | Animals Router | Animal Service | `listAnimals` | `animals`, `animal_images` |
 | FR-14 | Search and filter by species and age | Animals Router | Animal Service | `listAnimals` | `animals` |
 | FR-15 | View detailed animal information | Animals Router | Animal Service | `getAnimal` | `animals`, `animal_images` |
@@ -1079,4 +1084,4 @@ Each decision in Section 2 was taken for the size and scope of this project. The
 | Modular monolith (ADR-01) | One transaction across modules; module boundaries are kept by convention and review | Example: the Admin User Service rejects applications through its own repository instead of the Application Service (Section 5.2) | Enforce import rules with a linter if the team grows |
 | Tests on SQLite in the main CI job | Fast tests without a database server | SQLite does not lock rows, so locking is proven only by the MySQL job (Section 11.4) | – |
 | External URLs for images and documents | No file storage, upload or virus scanning in the system | A link can break; the frontend shows a placeholder image | File storage service with upload validation |
-| Open items | OI-01: no transition out of Reserved if the handover does not happen. Safari was not tested (WebKit only). | Recorded in `docs/02-vision-boundary.md` and `docs/12-final-test-report.md` | Product Owner decision; test on macOS Safari |
+| Open items | Safari was not tested (WebKit only). OI-01 (no way out of Reserved) was closed by K35. | Recorded in `docs/12-final-test-report.md` and `docs/02-vision-boundary.md` | Test on macOS Safari |
