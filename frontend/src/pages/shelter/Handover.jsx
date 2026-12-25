@@ -1,20 +1,22 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import { getAnimalSafe, getApprovedApplication, recordHandover } from '../../api/handover'
+import { cancelReservation, getAnimalSafe, getApprovedApplication, recordHandover } from '../../api/handover'
 import AnimalStatusBadge from '../../components/AnimalStatusBadge'
 import ErrorBanner from '../../components/errors/ErrorBanner'
 import ErrorState from '../../components/errors/ErrorState'
 import './Handover.css'
 
-// Screen 15 – Handover (US-09, FR-12, BR-04)
+// Screen 15 – Handover (US-09, FR-12, BR-04) and Cancel reservation (OI-01, K35)
 export default function Handover() {
   const { animalId } = useParams()
   const [state, setState] = useState({ loading: true, error: null, animal: null, application: null })
-  const [dialogOpen, setDialogOpen] = useState(false)
+  // Open dialog: 'handover', 'cancel' or null.
+  const [dialog, setDialog] = useState(null)
   const [saving, setSaving] = useState(false)
   const [actionError, setActionError] = useState(null)
-  const [done, setDone] = useState(false)
+  // Finished action: 'handover', 'cancel' or null.
+  const [done, setDone] = useState(null)
   // Increasing reloadKey loads the data again (for example after a 409).
   const [reloadKey, setReloadKey] = useState(0)
 
@@ -45,14 +47,32 @@ export default function Handover() {
     try {
       const animal = await recordHandover(animalId)
       setState((current) => ({ ...current, animal }))
-      setDone(true)
+      setDone('handover')
     } catch (error) {
       // 409: the animal is no longer Reserved, so show the reason and reload.
       setActionError(error)
       setReloadKey((key) => key + 1)
     } finally {
       setSaving(false)
-      setDialogOpen(false)
+      setDialog(null)
+    }
+  }
+
+  // OI-01: Reserved -> Available; the approved application becomes Rejected.
+  async function confirmCancel() {
+    setSaving(true)
+    setActionError(null)
+    try {
+      const animal = await cancelReservation(animalId)
+      setState((current) => ({ ...current, animal, application: null }))
+      setDone('cancel')
+    } catch (error) {
+      // 409: the animal is no longer Reserved (for example, already handed over), so reload.
+      setActionError(error)
+      setReloadKey((key) => key + 1)
+    } finally {
+      setSaving(false)
+      setDialog(null)
     }
   }
 
@@ -114,7 +134,9 @@ export default function Handover() {
 
       {done ? (
         <div className="handover-success" role="status">
-          Handover recorded. {name} is now Adopted.{' '}
+          {done === 'cancel'
+            ? `Reservation cancelled. ${name} is Available again and the application was rejected.`
+            : `Handover recorded. ${name} is now Adopted.`}{' '}
           <Link to={`/shelter/animals/${animalId}/history`}>View status history</Link>
         </div>
       ) : (
@@ -122,12 +144,17 @@ export default function Handover() {
       )}
 
       {canRecord && (
-        <button type="button" className="handover-button" onClick={() => setDialogOpen(true)}>
-          Record handover
-        </button>
+        <div className="handover-actions">
+          <button type="button" className="handover-button" onClick={() => setDialog('handover')}>
+            Record handover
+          </button>
+          <button type="button" className="handover-button-secondary" onClick={() => setDialog('cancel')}>
+            Cancel reservation
+          </button>
+        </div>
       )}
 
-      {dialogOpen && (
+      {dialog === 'handover' && (
         <div className="handover-overlay" role="presentation">
           <div className="handover-dialog" role="dialog" aria-modal="true" aria-labelledby="handover-dialog-title">
             <h2 id="handover-dialog-title">Record handover?</h2>
@@ -139,13 +166,39 @@ export default function Handover() {
               <button
                 type="button"
                 className="handover-button-secondary"
-                onClick={() => setDialogOpen(false)}
+                onClick={() => setDialog(null)}
                 disabled={saving}
               >
                 Cancel
               </button>
               <button type="button" className="handover-button" onClick={confirmHandover} disabled={saving}>
                 {saving ? 'Recording…' : 'Record handover'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {dialog === 'cancel' && (
+        <div className="handover-overlay" role="presentation">
+          <div className="handover-dialog" role="dialog" aria-modal="true" aria-labelledby="cancel-dialog-title">
+            <h2 id="cancel-dialog-title">Cancel reservation?</h2>
+            <p>
+              {name} will be Available again and application #{application.id} of adopter #
+              {application.adopterId} will be rejected. Applications rejected earlier stay rejected;
+              those adopters can apply again. This cannot be undone.
+            </p>
+            <div className="handover-dialog-actions">
+              <button
+                type="button"
+                className="handover-button-secondary"
+                onClick={() => setDialog(null)}
+                disabled={saving}
+              >
+                Keep reservation
+              </button>
+              <button type="button" className="handover-button" onClick={confirmCancel} disabled={saving}>
+                {saving ? 'Cancelling…' : 'Cancel reservation'}
               </button>
             </div>
           </div>
