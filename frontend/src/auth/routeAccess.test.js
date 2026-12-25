@@ -15,7 +15,7 @@ const protectedAppPaths = appPaths.filter((path) => !PUBLIC_PATHS.includes(path)
 const tablePaths = ROUTE_ACCESS.map((entry) => entry.path)
 
 // Expected access, written separately from the table. Source: docs/09-ui-ux.md, Section 5.
-// /animals and /animals/:animalId follow the temporary rule V2 (see T4). Screens 9 and 14: K25.
+// Screens 3–4 (V2) and Screens 9 and 14 (V1) follow the Product Owner decision K25 (see T4).
 const EXPECTED_ACCESS = {
   '/animals': [ADOPTER],
   '/animals/:animalId': [ADOPTER],
@@ -122,7 +122,7 @@ describe('T3 – allowed and denied access per role', () => {
   })
 })
 
-describe('T4 – TEMPORARY – pending PO decision (most restrictive until confirmed)', () => {
+describe('T4 – K25: Product Owner decisions V1 and V2', () => {
   test('K25 (V1 decided): ADMIN opens Screens 9 and 14, but not Screens 10, 11 and 15', () => {
     assert.equal(canAccess('/shelter/animals', ADMIN), true)
     assert.equal(canAccess('/shelter/animals/7/history', ADMIN), true)
@@ -132,21 +132,18 @@ describe('T4 – TEMPORARY – pending PO decision (most restrictive until confi
     assert.equal(canAccess('/shelter/animals', ADOPTER), false)
   })
 
-  test('V2: SHELTER_OWNER cannot open Screen 3 (/animals)', () => {
+  test('K25 (V2): SHELTER_OWNER cannot open Screen 3 (/animals)', () => {
     assert.equal(canAccess('/animals', SHELTER_OWNER), false)
     assert.equal(canAccess('/animals', ADOPTER), true)
   })
 
-  test('V2: SHELTER_OWNER cannot open Screen 4 (/animals/:animalId)', () => {
+  test('K25 (V2): SHELTER_OWNER cannot open Screen 4 (/animals/:animalId)', () => {
     assert.equal(canAccess('/animals/7', SHELTER_OWNER), false)
     assert.equal(canAccess('/animals/7', ADOPTER), true)
   })
 
-  test('only the two V2 entries are still marked as pending PO decisions', () => {
-    const pending = ROUTE_ACCESS.filter((entry) => entry.pendingPoDecision).map((entry) => [entry.path, entry.pendingPoDecision])
-    assert.deepEqual(pending, [
-      ['/animals', 'V2'],
-      ['/animals/:animalId', 'V2'],
-    ])
+  test('no access entry is marked as a pending Product Owner decision', () => {
+    const pending = ROUTE_ACCESS.filter((entry) => 'pendingPoDecision' in entry).map((entry) => entry.path)
+    assert.deepEqual(pending, [])
   })
 })

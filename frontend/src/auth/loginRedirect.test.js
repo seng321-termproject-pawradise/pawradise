@@ -48,7 +48,7 @@ describe('previous page not open to the role -> home page', () => {
     assert.equal(loginRedirectTarget(ADMIN, { pathname: '/shelter/animals' }), '/shelter/animals')
     assert.equal(loginRedirectTarget(ADMIN, { pathname: '/shelter/animals/new' }), '/admin/shelter-requests')
   })
-  test('TEMPORARY pending PO (V2): Shelter Owner is not sent to Screens 3–4', () => {
+  test('K25 (V2): Shelter Owner is not sent to Screens 3–4', () => {
     assert.equal(loginRedirectTarget(SHELTER_OWNER, { pathname: '/animals' }), '/shelter/profile')
     assert.equal(loginRedirectTarget(SHELTER_OWNER, { pathname: '/animals/5' }), '/shelter/profile')
   })
