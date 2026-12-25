@@ -206,10 +206,15 @@ def test_service_rolls_back_on_error(db_session, data):
 
 
 def test_failure_after_the_first_write_rolls_back_both_changes(db_session, data, monkeypatch):
-    """The application change and its history row are written first; if the second history
-    write fails, nothing of the cancellation may remain (one transaction)."""
+    """The application change and its history row are written to the database first; if the
+    second history write fails, nothing of the cancellation may remain (one transaction)."""
+    animal_id = data["animal"].id
+    approved_id = data["approved"].id
+    rejected_id = data["rejected"].id
 
     def failing_animal_history(*args, **kwargs):
+        # Send the pending changes as SQL first, so the rollback has real writes to undo.
+        db_session.flush()
         raise RuntimeError("history write failed")
 
     monkeypatch.setattr(
@@ -217,13 +222,14 @@ def test_failure_after_the_first_write_rolls_back_both_changes(db_session, data,
     )
 
     with pytest.raises(RuntimeError, match="history write failed"):
-        handover_service.cancel_reservation(
-            db_session, data["shelter"], data["owner"], data["animal"].id
-        )
+        handover_service.cancel_reservation(db_session, data["shelter"], data["owner"], animal_id)
 
-    # A fresh session reads only what was committed.
+    # The service must have rolled back: no transaction may stay open.
+    assert not db_session.in_transaction()
+
+    # A fresh session reads the database state.
     with Session(db_session.get_bind()) as fresh:
-        assert fresh.get(Animal, data["animal"].id).status == AnimalStatus.RESERVED
-        assert fresh.get(Application, data["approved"].id).status == ApplicationStatus.APPROVED
-        assert fresh.get(Application, data["rejected"].id).status == ApplicationStatus.REJECTED
+        assert fresh.get(Animal, animal_id).status == AnimalStatus.RESERVED
+        assert fresh.get(Application, approved_id).status == ApplicationStatus.APPROVED
+        assert fresh.get(Application, rejected_id).status == ApplicationStatus.REJECTED
         assert history_count(fresh) == 0
