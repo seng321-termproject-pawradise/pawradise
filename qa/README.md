@@ -23,6 +23,18 @@ Recruit five representative users. Use anonymous codes P1 through P5 and a clean
 | C | Approved owner, eligible Pending application for a second animal | Accept the adoption request for this animal. | Approved application and Reserved animal. |
 | D | New owner without a shelter, synthetic details card | Submit your shelter for registration review using the details provided. | Shelter status Pending. |
 
+**Dataset for each participant.** Run these commands on a disposable test stack only: `docker compose down -v` deletes the `mysql_data` volume and every record in it, so never use it on a stack whose data must be kept. Then start the stack and create the synthetic data with `qa/usability_setup.py`. The script uses only the public API, refuses to run if the database already contains animals, and prints the moderator card for tasks A–D. It signs in as the Admin with `ADMIN_EMAIL` and `ADMIN_PASSWORD`; pass the same values that Docker Compose reads from `.env`.
+
+```powershell
+docker compose down -v
+docker compose up --build -d --wait
+$env:ADMIN_EMAIL = "<ADMIN_EMAIL from .env>"
+$env:ADMIN_PASSWORD = "<ADMIN_PASSWORD from .env>"
+python qa/usability_setup.py
+```
+
+On Linux or macOS: `ADMIN_EMAIL=... ADMIN_PASSWORD=... python3 qa/usability_setup.py`. `PAWRADISE_URL` (default `http://localhost`) points the script at another address.
+
 Use [the worksheet](participants.csv). Enter yes or no for completion, assistance and abandonment. Record errors and elapsed seconds separately. A success requires correct completion without assistance or abandonment. Score each task independently. At least four of five users must succeed on **each** task. Never average across tasks. Keep navigation and visual inspection against the approved designs separate from participant scoring.
 
 **Participant status** — executed on 24 Dec 2026 by Işıl Gültekin (moderator) with five participants (P1–P5) from outside the team who had not used Pawradise before. The stack was reset with `docker compose down -v` and `qa/usability_setup.py` before each participant. Never count automated runs as participants.

@@ -1,12 +1,14 @@
 """NFR-04 usability test: prepare the synthetic data for one participant.
 
-Run on a fresh stack before each participant:
+Run on a disposable test stack before each participant. `docker compose down -v`
+deletes the mysql_data volume and all its data, so never use it on a stack to keep:
     docker compose down -v
     docker compose up --build -d --wait
     python qa/usability_setup.py
 
 It uses only the public API (no database access) and prints the moderator card.
-Admin credentials are read from ADMIN_EMAIL / ADMIN_PASSWORD (same as .env).
+It signs in as the Admin with ADMIN_EMAIL / ADMIN_PASSWORD from the environment;
+set them to the values Docker Compose reads from .env (see qa/README.md).
 """
 
 import json
