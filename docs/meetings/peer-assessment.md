@@ -1,0 +1,32 @@
+# Peer Assessment – Team 20
+
+| Field | Value |
+|---|---|
+| Scope | Sprints 1 – 4 (status 26 December 2026) |
+| Method | Team members wrote a short assessment of each teammate (23 – 26 December 2026); the strengths are summarised below. The table is confirmed by every member through an approval on the pull request that adds this file. |
+| Prepared by | Şevval Sıla Çelik (Scrum Master), decision K34 |
+| Evidence | [`CONTRIBUTIONS.md`](../../CONTRIBUTIONS.md), GitHub commit history, issues, pull requests and reviews |
+
+## How the assessment works
+
+1. Every member writes a short assessment of each teammate. The Scrum Master summarises the strengths and lists each member's main contributions from `CONTRIBUTIONS.md` and the repository history.
+2. Every member reads the table and checks the row about themselves and the rows about the others.
+3. A member who agrees approves the pull request. A member who disagrees with a row leaves a review comment; the row is discussed in the team group and corrected before the pull request is merged.
+4. The approvals on the pull request are the signed record of the assessment (author and date are kept by GitHub).
+
+## Contribution table
+
+| Member | Student No | Role | Main contributions (Sprints 1 – 4) | Strengths noted by teammates | Team assessment |
+|---|---|---|---|---|---|
+| İlayda Erşin | 220204051 | Product Owner | Product backlog with acceptance criteria and traceability, MVP scope and Product Owner decisions; US-05, US-07, US-08 and Screens 10 – 11; Sprint 4: final traceability, acceptance check, demo story | Made the backlog traceable (story → PR → test → screen); checked all 15 stories against their acceptance criteria; clarified scope and decisions quickly | Full contribution |
+| Şevval Sıla Çelik | 230204014 | Scrum Master | Sprint planning and decision logs (K1 – K34), RACI, project board and issue tracking, releases and submissions; US-02, US-06, US-13, Screens 6, 7, 8, 12, the shared error screens and the mobile layout; Sprint 4: decision log K26 – K36, stand-ups, retrospective, impediment log, this assessment | Organised and responsible sprint planning, task tracking and coordination; recorded decisions, contributions and the process regularly; managed the releases while also developing backend and frontend features | Full contribution |
+| Işıl Gültekin | 230204006 | Lead Software Architect | Architecture and ADRs, project skeleton, technical reviews and decisions; US-01, US-14 with the K20/K21 locking rules, US-10 – US-12 backend, Screens 13, 16, 17, 18; Sprint 4: final architecture document, Sonar fixes, cancel reservation (K35), usability test | Technical lead of the team: architecture documented and implemented, critical issues such as the lock order caught early, quick responses to QA findings, reviews that strengthened everyone's code | Full contribution |
+| Efekan Coşkun | 220201024 | QA Engineer | Test plan and test infrastructure, QA reports, MySQL concurrency tests and the final end-to-end test; US-03, US-04; Sprint 4: Playwright E2E suite in CI, final test report | Very thorough and honest testing: MySQL concurrency tests that found a real deadlock, browser E2E tests in CI, clean-install checks and a complete final report | Full contribution |
+| Aslınur İlay Tekin | 230204010 | DevOps Engineer | GitHub Actions CI, Docker Compose, admin seed and README run instructions; US-09, US-15, Screens 9, 14, 15; Sprint 4: SonarQube Cloud, MySQL and frontend tests in CI, Docker hardening, recovery and backup | Solid CI/CD, Docker, SonarQube and recovery setup, documented with measurements; the system starts with one command and `develop` stayed green | Full contribution |
+| Fatma Nur Kodak | 210201020 | Implementation Developer | Frontend authentication, session handling and route guards; Screens 1 – 5 (login, register, animal listing, animal detail, application form); Sprint 4: `data-testid`s, frontend Sonar fixes, Screen 9 shelter column, cancel reservation on Screen 15 | Solid frontend authentication architecture and route rules with tests; well-organised integration with the API; attention to user experience; careful, detailed reviews | Full contribution |
+
+Details for every member, with links to issues, pull requests and reviews, are in [`CONTRIBUTIONS.md`](../../CONTRIBUTIONS.md).
+
+## Confirmation
+
+Every member confirms this table by approving the pull request that adds it. The pull request is merged only after all six members have approved.
