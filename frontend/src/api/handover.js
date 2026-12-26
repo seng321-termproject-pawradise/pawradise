@@ -1,8 +1,14 @@
-import { apiRequest } from './client'
+import { apiRequest } from './client.js'
 
 // US-09 (FR-12): Reserved -> Adopted. Returns the updated animal.
 export function recordHandover(animalId) {
   return apiRequest(`/animals/${animalId}/handover`, { method: 'POST' })
+}
+
+// OI-01 (K35): the Shelter Owner cancels the reservation of a Reserved animal.
+// Reserved -> Available, the approved application -> Rejected. Returns the updated animal.
+export function cancelReservation(animalId) {
+  return apiRequest(`/animals/${animalId}/cancel-reservation`, { method: 'POST' })
 }
 
 // The Approved application of the animal (listApplications, FR-10). BR-02 allows only one.

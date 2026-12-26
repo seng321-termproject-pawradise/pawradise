@@ -152,3 +152,10 @@
   justify-content: flex-end;
   gap: 12px;
 }
+
+/* OI-01: Record handover and Cancel reservation side by side; they wrap on narrow screens. */
+.handover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
