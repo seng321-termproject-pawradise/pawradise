@@ -13,7 +13,12 @@ def test_hash_and_verify_password():
 
 
 def test_same_password_gives_different_hashes():
-    assert security.hash_password("abc12345") != security.hash_password("abc12345")
+    # bcrypt adds a random salt, so hashing the same password twice gives two different hashes.
+    first = security.hash_password("abc12345")
+    second = security.hash_password("abc12345")
+    assert first != second
+    assert security.verify_password("abc12345", first)
+    assert security.verify_password("abc12345", second)
 
 
 def test_token_roundtrip():
