@@ -11,7 +11,7 @@
 
 The decisions and the task assignment below were agreed in the team group and are recorded here so that they are traceable in the repository.
 Dates in the timeline are internal targets and may be updated if needed.
-Decision numbers continue from the Sprint 3 decision log (K10 – K25).
+Decision numbers continue from the Sprint 3 decision log (K10 – K25). K35 and K36 were added on 25 December 2026.
 
 ## Sprint 4 Goal
 
@@ -42,6 +42,8 @@ The jury can change an individual grade based on the defence, so every member mu
 | K32 | Freeze and release dates | Code freeze on 23 December (afterwards only critical bug fixes), document freeze on 24 December, demo and defence rehearsal on 25 December, final tag `v1.0.0` and clean-clone check on 26 December, Teams submission on 27 December before noon. | Release `v1.0.0` |
 | K33 | Repository rules | The repository history stays intact: no force push and no squash, merge commits as before. "No issue, no branch" and at least one approval per pull request (K17) still apply. Pull requests that touch shared files such as `App.jsx` are merged in order (K24). | All pull requests |
 | K34 | Scrum records and peer assessment | The Scrum Master records the stand-ups at the milestones (19, 21 and 23 December) and a retrospective for Sprint 3 and Sprint 4 in this folder, and prepares the peer assessment form. Every member prepares a 2 – 3 minute explanation of their own contribution. | `docs/meetings/`, peer assessment |
+| K35 | Cancel a reservation (OI-01) | As the only exception to the code freeze (K32), OI-01 is resolved: only the shelter owner of a Reserved animal with an approved application can cancel the reservation. The animal becomes Available and the approved application Rejected; both changes are written to the status history and follow the K20 lock order (adopter → animal → application). Applications that were rejected automatically earlier stay Rejected; their adopters may apply again (K23). Scope: one backend endpoint, the OpenAPI contract, tests, a button with a confirmation dialog on Screen 15, and the documents. If the backend, contract and tests are not merged by 26 December 12:00, OI-01 is documented as a known limitation instead. Agreed by the whole team in the team group on 25 December 2026; approved by the Product Owner. | `POST /api/animals/{animalId}/cancel-reservation` (#193, #195), Screen 15 (#196), `docs/06-architecture.md` (#197), `docs/01-proposal.md` (#198) |
+| K36 | Open issues OI-05, OI-06 and OI-07 | Closed with the current behaviour, without code changes. OI-05: the species is free text, and BR-06 (apartment permission) applies only to dogs. OI-06: "remove" in FR-05 means archiving (soft delete); the record and its history are kept. OI-07: the only mandatory document is the apartment permission (BR-06). Agreed by the whole team in the team group on 25 December 2026; approved by the Product Owner. | `docs/01-proposal.md`, US-05, US-12 |
 
 ## Task Assignment
 

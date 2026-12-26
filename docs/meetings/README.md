@@ -10,7 +10,11 @@ All team meetings and team decisions are recorded in this folder by the Scrum Ma
 | Sprint 1 | Online decision log (WhatsApp) | [sprint-1-decision-log.md](sprint-1-decision-log.md) |
 | Sprint 2 | Planning and decision log (WhatsApp) | [sprint-2-decision-log.md](sprint-2-decision-log.md) |
 | Sprint 3 | Planning and decision log (WhatsApp) | [sprint-3-decision-log.md](sprint-3-decision-log.md) |
+| Sprint 3 | Retrospective (WhatsApp) | [sprint-3-retrospective.md](sprint-3-retrospective.md) |
 | Sprint 4 | Planning and decision log (WhatsApp) | [sprint-4-decision-log.md](sprint-4-decision-log.md) |
+| Sprint 4 | Stand-ups (WhatsApp) | [sprint-4-standups.md](sprint-4-standups.md) |
+| Sprints 3 – 4 | Impediment log | [impediment-log.md](impediment-log.md) |
+| Sprints 1 – 4 | Peer assessment (confirmed by pull request approvals) | [peer-assessment.md](peer-assessment.md) |
 
 ## File Naming
 
