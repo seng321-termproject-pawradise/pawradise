@@ -254,13 +254,13 @@ According to the consistency rules, these points are reported to the team. Open 
 
 | ID | Issue | Related Items | Status |
 |----|-------|---------------|--------|
-| OI-01 | There is no transition out of Reserved if a handover does not happen, so the animal can stay Reserved forever. | Animal status transitions, BR-04 | Open |
+| OI-01 | There is no transition out of Reserved if a handover does not happen, so the animal can stay Reserved forever. | Animal status transitions, BR-04 | **Closed (K35)** – Only the shelter owner of a Reserved animal with an Approved application can cancel the reservation: the animal returns to Available, the Approved application becomes Rejected, both are recorded in status history, and previously auto-rejected applications remain Rejected. |
 | OI-02 | It was not defined whether Reserved animals (approved, not yet handed over) count toward the limit of three. | BR-08, Scenario 6 | **Closed** – Reserved animals count toward the three-animal limit (Section 5.7). |
 | OI-03 | It was not defined what happens to the pending applications of a user who gets banned. | BR-07, FR-06, FR-20 | **Closed** – Pending applications are automatically rejected when an adopter is banned (Section 5.7). |
 | OI-04 | The statuses of a shelter registration request (for example Pending, Approved, Rejected) are not defined. | FR-03, FR-04 | **Closed** – Pending, Approved, Rejected; only an Approved shelter can manage animals and applications (Section 5.8). |
-| OI-05 | It is not defined which species the system supports. BR-06 mentions only dogs and cats. | FR-14, BR-06 | Open |
-| OI-06 | FR-05 says "remove or archive", but listings are archived instead of permanently deleted. The meaning of "remove" needs to be clarified. | FR-05, C-04 | Open |
-| OI-07 | The list of mandatory documents is not defined. Only the apartment permission document (BR-06) is named. | FR-16, BR-05 | Open |
+| OI-05 | It is not defined which species the system supports. BR-06 mentions only dogs and cats. | FR-14, BR-06 | **Closed (K36)** – Species is free text; BR-06 (apartment permission) applies only to dogs. |
+| OI-06 | FR-05 says "remove or archive", but listings are archived instead of permanently deleted. The meaning of "remove" needs to be clarified. | FR-05, C-04 | **Closed (K36)** – No records are permanently deleted (BR-09); "remove" means archiving the listing. |
+| OI-07 | The list of mandatory documents is not defined. Only the apartment permission document (BR-06) is named. | FR-16, BR-05 | **Closed (K36)** – The only mandatory document is the apartment permission document when applying for a dog while living in an apartment (BR-06). |
 
 ### 11.1 Additional Open Issues (Pending Team Discussion)
 
