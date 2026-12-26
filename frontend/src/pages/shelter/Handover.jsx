@@ -35,7 +35,7 @@ export default function Handover() {
       }
     }
 
-    load()
+    void load()
     return () => {
       active = false
     }

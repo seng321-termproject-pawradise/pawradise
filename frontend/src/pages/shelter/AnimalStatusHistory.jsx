@@ -31,7 +31,7 @@ export default function AnimalStatusHistory() {
       }
     }
 
-    load()
+    void load()
     return () => {
       active = false
     }

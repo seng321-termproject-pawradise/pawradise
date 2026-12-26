@@ -50,7 +50,7 @@ export default function ApplicationManagement() {
       }
     }
 
-    load()
+    void load()
     return () => {
       active = false
     }
