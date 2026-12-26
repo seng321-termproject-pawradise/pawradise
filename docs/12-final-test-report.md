@@ -2,13 +2,27 @@
 
 **19 December 2026 · Sprint 4 · Efekan Coşkun · [#161](https://github.com/seng321-termproject-pawradise/pawradise/issues/161)**
 
-## Result
+## CI results for 26 December 2026
+
+All five jobs passed in [CI run 52004417350](https://github.com/seng321-termproject-pawradise/pawradise/actions/runs/52004417350) on `develop` at [451c142](https://github.com/seng321-termproject-pawradise/pawradise/commit/451c142d78219fedf4f7a636d5c9f2e409eba4b1).
+
+| Suite | Passed | Scope |
+| --- | ---: | --- |
+| [Backend pytest](https://github.com/seng321-termproject-pawradise/pawradise/actions/runs/52004417350/job/160791979642) | 344 | The default job skipped the 340 MySQL tests. |
+| [MySQL integration](https://github.com/seng321-termproject-pawradise/pawradise/actions/runs/52004417350/job/160791979675) | 340 | The dedicated job ran all 340 skipped tests. |
+| **Backend total** | **684** | 344 + 340, each test counted once. |
+| [Frontend node:test](https://github.com/seng321-termproject-pawradise/pawradise/actions/runs/52004417350/job/160791979425) | 267 | 35 suites, zero failures or skips. |
+| [Playwright](https://github.com/seng321-termproject-pawradise/pawradise/actions/runs/52004417350/job/160791979759) | 6 | Chromium, including the BR-07 ban and unban scenario. |
+
+The six browser scenarios did not exercise **Cancel reservation** on Screen 15 (K35). Verify that flow separately during the clean-clone Docker Compose demo. The local browser matrix and performance measurements below apply to the original revisions.
+
+## Original results for 19 December 2026
 
 All five browser scenarios passed in CI and in 55 local browser and viewport runs. All 180 page loads met the three-second limit. Both API query types met the latency and error targets in isolation. Unfiltered latency exceeded the target during concurrent QA workloads. Safari remains untested.
 
 The application under test was [28ceb13](https://github.com/seng321-termproject-pawradise/pawradise/commit/28ceb13667140f01ae6aea815a71c39b66d32048), the merge of #162 into develop. The [test suite at fe873fa](https://github.com/seng321-termproject-pawradise/pawradise/tree/fe873fafa6c51b2b9893a0b68d65f16a389b548d/e2e) in [#165](https://github.com/seng321-termproject-pawradise/pawradise/pull/165) changes only E2E files and CI. Results apply to those revisions. Recheck affected flows if the release candidate changes.
 
-## Integration and CI
+## Integration and CI on 19 December
 
 | Suite | Result | Scope |
 | --- | ---: | --- |
