@@ -36,7 +36,7 @@ export default function ApplicationDetail() {
       }
     }
 
-    load()
+    void load()
     return () => {
       active = false
     }

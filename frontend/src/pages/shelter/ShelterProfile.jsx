@@ -117,7 +117,7 @@ export default function ShelterProfile() {
       }
     }
 
-    load()
+    void load()
     return () => {
       active = false
     }
