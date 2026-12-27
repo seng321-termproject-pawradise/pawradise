@@ -10,7 +10,7 @@ import styles from './LoginPage.module.css'
 // Screen 1 – Login (US-01, FR-01/FR-02). Figma: "1 – Login".
 // "Remember me" and "Forgot password?" are left out on purpose: the backend has no support for them.
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
 
 function validate({ email, password }) {
   const errors = {}

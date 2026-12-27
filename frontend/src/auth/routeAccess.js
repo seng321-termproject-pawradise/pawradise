@@ -12,10 +12,9 @@ export const PUBLIC_PATHS = Object.freeze(['/', '/login', '/register', '/error/:
 // Each path must match the path written in App.jsx exactly.
 export const ROUTE_ACCESS = Object.freeze([
   // Adopter
-  // TEMPORARY – pending PO decision (V2): Shelter Owner access to Screens 3–4 is denied
-  // (most restrictive) until the Product Owner confirms. Not a final product requirement.
-  { path: '/animals', roles: [ADOPTER], pendingPoDecision: 'V2' }, // Screen 3
-  { path: '/animals/:animalId', roles: [ADOPTER], pendingPoDecision: 'V2' }, // Screen 4
+  // K25 (Product Owner, V2): Shelter Owners cannot open Screens 3–4.
+  { path: '/animals', roles: [ADOPTER] }, // Screen 3
+  { path: '/animals/:animalId', roles: [ADOPTER] }, // Screen 4
   { path: '/animals/:animalId/apply', roles: [ADOPTER] }, // Screen 5
   { path: '/my-applications', roles: [ADOPTER] }, // Screen 6
   { path: '/my-applications/:applicationId', roles: [ADOPTER] }, // Screen 7

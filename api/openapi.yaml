@@ -2,7 +2,7 @@ openapi: 3.0.3
 
 info:
   title: pawradise - Animal Shelter & Adoption System API
-  version: 0.2.0
+  version: 1.0.0
   contact:
     name: Pawradise Team (SENG 321)
     url: https://github.com/seng321-termproject-pawradise/pawradise
@@ -10,24 +10,29 @@ info:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
   description: >
-    Initial OpenAPI specification (Sprint 1 draft) for the SENG 321
-    Animal Shelter & Adoption System project.
+    OpenAPI specification of the SENG 321 Animal Shelter & Adoption System
+    (final release, Sprint 4). It is the contract between the frontend and
+    the backend (API-first, ADR-03) and matches the implemented backend.
 
 
-    Scope of this draft: Authentication, Animals, Applications,
-    Application Approval, Admin operations, and Shelter Profile management.
+    Scope: Authentication, Animals (including handover and cancel
+    reservation, K35), Applications, Application Approval, Admin operations,
+    and Shelter Profile management (26 operations).
     When an adopter is banned, all of their Pending applications are
     automatically rejected (BR-07). Reserved and Adopted animals both
     count toward the maximum of three animals per adopter (BR-08).
 
 
     Requirement IDs (FR, NFR, BR) refer to the Official Requirements
-    Reference for Sprint 1. All error responses use the shared error body
-    defined in `ErrorResponse`.
+    Reference; team decisions (K) refer to the decision logs in
+    `docs/meetings`. All error responses use the shared error body defined
+    in `ErrorResponse`.
 
 servers:
-  - url: http://localhost:8000/api
-    description: Local development server (to be confirmed by the team)
+  - url: http://localhost/api
+    description: Docker Compose (through Nginx, the single entry point)
+  - url: http://127.0.0.1:8000/api
+    description: Backend directly (local development and Swagger UI)
 
 tags:
   - name: Authentication
@@ -397,6 +402,58 @@ paths:
                 status: 409
                 error: CONFLICT
                 message: Handover can only be recorded for a Reserved animal.
+
+  /animals/{animalId}/cancel-reservation:
+    parameters:
+      - $ref: '#/components/parameters/AnimalId'
+    post:
+      tags: [Animals]
+      operationId: cancelReservation
+      summary: Cancel the reservation of a Reserved animal (K35, OI-01)
+      description: >
+        Shelter Owner of the animal's approved shelter only. Use it when the
+        handover will not happen. Allowed transition: Reserved -> Available.
+        The Approved application becomes Rejected. Both changes are recorded
+        in the status history (BR-09). Applications rejected automatically at
+        the approval stay Rejected; their adopters can apply again (K23).
+      responses:
+        '200':
+          description: Reservation cancelled; the animal is now Available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Animal'
+              example:
+                id: 42
+                shelterId: 3
+                name: Pamuk
+                species: Dog
+                breed: Golden Retriever
+                ageYears: 2
+                gender: Female
+                description: Friendly and vaccinated.
+                imageUrls:
+                  - https://images.example.com/animals/pamuk-1.jpg
+                status: Available
+                ownerAdopterId: null
+                createdAt: '2026-11-01T09:00:00Z'
+                updatedAt: '2026-11-16T10:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The animal is not in Reserved status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 409
+                error: CONFLICT
+                message: Only the reservation of a Reserved animal can be cancelled.
 
   /animals/{animalId}/status-history:
     parameters:
@@ -1291,7 +1348,7 @@ components:
           example: Pamuk
         species:
           type: string
-          description: Supported species are to be confirmed by the team (Open Issue OI-05).
+          description: Free text (K36, closes OI-05). The apartment permission rule (BR-06) applies only to dogs.
           example: Dog
         breed:
           type: string
@@ -1376,8 +1433,9 @@ components:
       type: object
       description: >
         Documents are submitted as links because direct file upload is out
-        of scope (Assumption A-06). The list of mandatory document types is
-        to be confirmed by the team.
+        of scope (Assumption A-06). The only mandatory document is the
+        apartment permission for a dog when the adopter lives in an apartment
+        (BR-06; K36 closes OI-07).
       required: [type, url]
       properties:
         type:

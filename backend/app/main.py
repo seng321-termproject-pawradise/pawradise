@@ -12,7 +12,7 @@ from app.routers import (
     status_history,
 )
 
-app = FastAPI(title="Pawradise API", version="0.2.0")
+app = FastAPI(title="Pawradise API", version="1.0.0")
 app.include_router(auth.router)
 app.include_router(admin_user.router)
 app.include_router(admin_shelter.router)

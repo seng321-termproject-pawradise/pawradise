@@ -178,6 +178,23 @@ Task assignment and decisions: [`docs/meetings/sprint-3-decision-log.md`](meetin
 | 8 | Sprint 3 Board, Decision Log, and RACI Update | SM | SM | Project board, `docs/meetings/`, `docs/05-team-raci.md` | #75 |
 | 9 | Individual Contributions, Sprint 3 Release, and Submission | SM | SM | `CONTRIBUTIONS.md`, tag `sprint-3` | – |
 
+### 5.4 Sprint 4 (Final Submission)
+
+Task assignment and decisions: [`docs/meetings/sprint-4-decision-log.md`](meetings/sprint-4-decision-log.md).
+
+| # | Deliverable | Accountable | Responsible | Location | Issue / PR |
+|---|---|---|---|---|---|
+| 1 | SonarQube Cloud Analysis in CI and Technical Debt Report | DEVOPS | DEVOPS, ARCH, IMPL (fixes) | CI workflow, SonarQube Cloud | #169, #170, #181, #188 |
+| 2 | CI with MySQL, Frontend and End-to-End Tests, Test Reports as Artifacts | DEVOPS | DEVOPS, QA | `.github/workflows/` | #169, #170 |
+| 3 | Automated End-to-End Tests (Playwright) | QA | QA, IMPL (`data-testid`) | `e2e/` | #159, #160, #162, #165 |
+| 4 | Final Integration and End-to-End Test Report | QA | QA | `docs/12-final-test-report.md` | #161, #166, #167, #168 |
+| 5 | Architecture Document Aligned with the Code | ARCH | ARCH | `docs/06-architecture.md` | #163, #174, #197 |
+| 6 | Demo Recovery Scenario, Backup and Restore, Clean-Clone Check | DEVOPS | DEVOPS | `README.md`, `docker-compose.yml` | #171, #175 |
+| 7 | Final Backlog Traceability, Acceptance Check and Demo Story | PO | PO | `docs/04-backlog.md` | #158, #164, #190 |
+| 8 | Sprint 4 Decision Log, Stand-ups, Retrospectives, Impediment Log and Peer Assessment | SM | SM | `docs/meetings/` | #176, #177 |
+| 9 | Individual Contributions, Final Release `v1.0.0` and Submission | SM | SM | `CONTRIBUTIONS.md`, tag `v1.0.0` | – |
+| 10 | Cancel Reservation (OI-01, K35) | ARCH | ARCH (backend), IMPL (Screen 15), PO (documents) | `backend/`, `frontend/`, `docs/01-proposal.md` | #193, #195, #196, #198 |
+
 ## 6. Approval
 
 This document was reviewed and accepted by all team members through its pull request.
@@ -188,3 +205,4 @@ This document was reviewed and accepted by all team members through its pull req
 | 1.1 | 2026-11-19 | Sprint 2 activities and deliverable ownership | #60 |
 | 1.2 | 2026-11-24 | Sprint 2 issue and pull request links, deployment plan location, Figma screen ownership | #69 |
 | 1.3 | 2026-11-29 | Sprint 3 activities and deliverable ownership | #76 |
+| 1.4 | 2026-12-26 | Sprint 4 deliverable ownership | this pull request |

@@ -1,4 +1,4 @@
-import { expireIfDue, getCurrentToken, handleUnauthorized } from '../auth/session'
+import { expireIfDue, getCurrentToken, handleUnauthorized } from '../auth/session.js'
 
 const TOKEN_KEY = 'pawradise_token'
 

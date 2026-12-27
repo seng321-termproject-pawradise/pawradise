@@ -1,0 +1,40 @@
+█ THRESHOLDS
+
+    all_errors
+    ✓ 'rate<0.01' rate=0.00%
+
+    all_ms
+    ✓ 'p(95)<1000' p(95)=171.47ms
+
+    dogs_errors
+    ✓ 'rate<0.01' rate=0.00%
+
+    dogs_ms
+    ✓ 'p(95)<1000' p(95)=64.37ms
+
+
+  █ TOTAL RESULTS
+
+    CUSTOM
+    all_bytes......................: avg=249894  min=249894  med=249894  max=249894   p(90)=249894   p(95)=249894
+    all_errors.....................: 0.00%  0 out of 2860
+    all_ms.........................: avg=71.41ms min=29.28ms med=48.94ms max=1.01s    p(90)=110.79ms p(95)=171.47ms
+    dogs_bytes.....................: avg=49979   min=49979   med=49979   max=49979    p(90)=49979    p(95)=49979
+    dogs_errors....................: 0.00%  0 out of 2859
+    dogs_ms........................: avg=23.82ms min=9.07ms  med=14.23ms max=446.64ms p(90)=45.12ms  p(95)=64.37ms
+
+    HTTP
+    http_req_duration..............: avg=47.65ms min=9.07ms  med=34.54ms max=1.01s    p(90)=81.51ms  p(95)=118.69ms
+      { expected_response:true }...: avg=47.65ms min=9.07ms  med=34.54ms max=1.01s    p(90)=81.51ms  p(95)=118.69ms
+    http_req_failed................: 0.00%  0 out of 5720
+    http_reqs......................: 5720   18.994628/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.05s   min=1.01s   med=1.03s   max=2.02s    p(90)=1.08s    p(95)=1.12s
+    iterations.....................: 5719   18.991307/s
+    vus............................: 3      min=3         max=20
+    vus_max........................: 20     min=20        max=20
+
+    NETWORK
+    data_received..................: 859 MB 2.9 MB/s
+    data_sent......................: 1.6 MB 5.3 kB/s

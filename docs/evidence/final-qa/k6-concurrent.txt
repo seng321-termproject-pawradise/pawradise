@@ -1,0 +1,44 @@
+█ THRESHOLDS
+
+    all_errors
+    ✓ 'rate<0.01' rate=0.00%
+
+    all_ms
+    ✗ 'p(95)<1000' p(95)=1.82s
+
+    dogs_errors
+    ✓ 'rate<0.01' rate=0.00%
+
+    dogs_ms
+    ✓ 'p(95)<1000' p(95)=618.26ms
+
+
+  █ TOTAL RESULTS
+
+    CUSTOM
+    all_bytes......................: avg=249894   min=249894  med=249894   max=249894 p(90)=249894   p(95)=249894
+    all_errors.....................: 0.00%  0 out of 1947
+    all_ms.........................: avg=823.35ms min=31.84ms med=859.82ms max=2.85s  p(90)=1.54s    p(95)=1.82s
+    dogs_bytes.....................: avg=49979    min=49979   med=49979    max=49979  p(90)=49979    p(95)=49979
+    dogs_errors....................: 0.00%  0 out of 1948
+    dogs_ms........................: avg=252.99ms min=10.88ms med=241.97ms max=1.06s  p(90)=508.77ms p(95)=618.26ms
+
+    HTTP
+    http_req_duration..............: avg=538.04ms min=10.88ms med=354.24ms max=2.85s  p(90)=1.26s    p(95)=1.54s
+      { expected_response:true }...: avg=538.04ms min=10.88ms med=354.24ms max=2.85s  p(90)=1.26s    p(95)=1.54s
+    http_req_failed................: 0.00%  0 out of 3896
+    http_reqs......................: 3896   12.930986/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.54s    min=1.01s   med=1.35s    max=3.86s  p(90)=2.27s    p(95)=2.55s
+    iterations.....................: 3895   12.927667/s
+    vus............................: 9      min=9         max=20
+    vus_max........................: 20     min=20        max=20
+
+    NETWORK
+    data_received..................: 585 MB 1.9 MB/s
+    data_sent......................: 1.1 MB 3.6 kB/s
+
+
+
+time="2026-12-19T16:23:37Z" level=error msg="thresholds on metrics 'all_ms' have been crossed"

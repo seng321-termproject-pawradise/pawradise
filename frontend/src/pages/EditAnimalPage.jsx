@@ -52,7 +52,7 @@ export default function EditAnimalPage() {
         if (active) setLoading(false)
       }
     }
-    loadAnimal()
+    void loadAnimal()
     return () => {
       active = false
     }

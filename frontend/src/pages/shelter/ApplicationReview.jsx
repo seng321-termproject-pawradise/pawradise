@@ -51,7 +51,7 @@ export default function ApplicationReview() {
             }
         }
 
-        load()
+        void load()
         return () => {
             active = false
         }

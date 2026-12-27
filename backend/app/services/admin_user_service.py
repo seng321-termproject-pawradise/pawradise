@@ -2,9 +2,9 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import Conflict, Forbidden, NotFound
 from app.models.enums import ApplicationStatus, UserRole
-from app.models.status_history import ApplicationStatusHistory
 from app.models.user import User
 from app.repositories import admin_user_repository as repository
+from app.repositories import history_repository
 
 
 def ban_user(
@@ -23,16 +23,12 @@ def ban_user(
         if user.role == UserRole.ADOPTER:
             applications = repository.lock_pending_applications(db, user.id)
             for application in applications:
+                history_repository.record_application_change(
+                    db, application.id, application.status,
+                    ApplicationStatus.REJECTED, acting_admin_id,
+                )
                 application.status = ApplicationStatus.REJECTED
                 rejected_ids.append(application.id)
-                db.add(
-                    ApplicationStatusHistory(
-                        application_id=application.id,
-                        previous_status=ApplicationStatus.PENDING,
-                        new_status=ApplicationStatus.REJECTED,
-                        changed_by=acting_admin_id,
-                    )
-                )
 
         user.banned = True
         db.commit()

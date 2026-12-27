@@ -11,7 +11,7 @@ export const PASSWORD_MIN = 8
 // bcrypt uses at most 72 bytes; non-ASCII characters (ç, ğ, ş …) take 2 bytes or more.
 export const PASSWORD_MAX_BYTES = 72
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
 const ROLES = ACCOUNT_TYPES.map((type) => type.role)
 const FIELDS = ['fullName', 'email', 'password', 'role']
 

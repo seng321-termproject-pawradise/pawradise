@@ -51,7 +51,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "80:80"
+      - "80:8080" # Nginx listens on 8080 (non-root image)
 
 volumes:
   mysql_data:

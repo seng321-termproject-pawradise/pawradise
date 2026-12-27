@@ -57,11 +57,23 @@ describe('validateRegisterForm', () => {
     assert.ok(validateRegisterForm({ ...valid, fullName: 'a'.repeat(121) }).fullName)
   })
 
-  for (const email of ['ada', 'ada@', 'ada@example', '@example.com', 'ada @example.com']) {
+  for (const email of ['ada', 'ada@', 'ada@example', '@example.com', 'ada @example.com', 'ada@example..com', 'ada@example.com.']) {
     test(`invalid email "${email}" is rejected`, () => {
       assert.ok(validateRegisterForm({ ...valid, email }).email)
     })
   }
+
+  for (const email of ['ada@example.com', 'ada.lovelace+test@mail.example.co.uk', 'a@b.io']) {
+    test(`valid email "${email}" is accepted`, () => {
+      assert.equal(validateRegisterForm({ ...valid, email }).email, undefined)
+    })
+  }
+
+  test('email check stays fast on a long input without a valid domain (no backtracking)', () => {
+    const started = performance.now()
+    validateRegisterForm({ ...valid, email: 'a@' + 'b'.repeat(50000) + '!' })
+    assert.ok(performance.now() - started < 100)
+  })
 
   test('password: 8 characters allowed, 7 rejected', () => {
     assert.equal(validateRegisterForm({ ...valid, password: '12345678', confirmPassword: '12345678' }).password, undefined)

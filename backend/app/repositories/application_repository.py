@@ -70,6 +70,21 @@ def lock_other_pending_for_animal(db: Session, animal_id: int, exclude_id: int) 
     return list(db.scalars(statement).all())
 
 
+def lock_pending_for_animal(db: Session, animal_id: int) -> list[Application]:
+    """All Pending applications of the animal, locked in ascending id order (K20)."""
+    statement = (
+        select(Application)
+        .where(
+            Application.animal_id == animal_id,
+            Application.status == ApplicationStatus.PENDING,
+        )
+        .order_by(Application.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    return list(db.scalars(statement).all())
+
+
 def count_reserved_or_adopted(db: Session, adopter_id: int) -> int:
     """Animals of the adopter that count toward the BR-08 limit (Reserved or Adopted).
 

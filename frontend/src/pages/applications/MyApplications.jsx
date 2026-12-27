@@ -25,7 +25,7 @@ export default function MyApplications() {
       }
     }
 
-    load()
+    void load()
     return () => {
       active = false
     }
