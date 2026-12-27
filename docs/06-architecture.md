@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Document | `docs/06-architecture.md` |
-| Version | 2.1 |
+| Version | 2.2 |
 | Status | Final (Sprint 4) – aligned with the implemented code |
 | Owner | Işıl Gültekin (Software Architect) |
 | Related issues | #53 (baseline), #163 (alignment with the code), #193 (cancel reservation, K35) |
@@ -19,7 +19,7 @@ This document describes the software architecture of Pawradise – Animal Shelte
 
 ### 1.2 Scope
 
-The document describes the architecture as implemented in the final release (Sprint 4). It started as the Sprint 2 baseline and was aligned with the code in Sprint 4 (#163): every component in Section 5 maps to a file in `backend/app` or `frontend/src`. It is consistent with the OpenAPI contract, the functional requirements (FR-01 – FR-21), the non-functional requirements (official NFR-01 – NFR-09, and NFR-10, a team-defined deployment requirement in `docs/08-nfr.md`) and the team decisions K1 – K34 (`docs/meetings/`).
+The document describes the architecture as implemented in the final release (Sprint 4). It started as the Sprint 2 baseline and was aligned with the code in Sprint 4 (#163): every component in Section 5 maps to a file in `backend/app` or `frontend/src`. It is consistent with the OpenAPI contract, the functional requirements (FR-01 – FR-21), the non-functional requirements (official NFR-01 – NFR-09, and NFR-10, a team-defined deployment requirement in `docs/08-nfr.md`) and the team decisions K1 – K36 (`docs/meetings/`).
 
 Decisions after the baseline that shape the architecture:
 
@@ -35,6 +35,7 @@ Decisions after the baseline that shape the architecture:
 | K30 | Recovery after a container failure, data persistence, backup and restore | ADR-06, Section 10.2 |
 | K31 – K34 | Traceability, freeze dates, repository rules, Scrum records | Process decisions; not architectural constraints |
 | K35 | Cancel the reservation when the handover does not happen (closes OI-01) | Sections 5.1, 5.2, 9.1, 9.2, 11.1, 12 |
+| K36 | OI-05, OI-06 and OI-07 closed by confirming the implemented behaviour | No architectural change; see Sections 6.2 and 9.1 |
 
 ### 1.3 Technology Stack
 
@@ -1062,13 +1063,13 @@ The architectural decisions are checked automatically on every pull request (`.g
 
 | What is verified | How | Evidence |
 |---|---|---|
-| Business rules and layers (ADR-02) | Backend unit and API tests with pytest on SQLite | 661 tests, 98 % statement coverage |
-| Row locking and lock order (ADR-04, K20, K21) | Concurrency tests against MySQL 8.0 (SQLite has no row locks); a separate CI job fails if any of them is skipped | `test_approval_quota_mysql.py`, `test_ban_approval_mysql.py`, `test_admin_*_mysql.py` |
-| Route guards and session (Section 5.3) | Frontend unit tests with `node:test` | 247 tests, including a test that every route has an access entry |
+| Business rules and layers (ADR-02) | Backend unit and API tests with pytest on SQLite | 344 tests, 98 % statement coverage |
+| Row locking and lock order (ADR-04, K20, K21) | Concurrency tests against MySQL 8.0 (SQLite has no row locks); a separate CI job fails if any of them is skipped | 340 tests: `test_approval_quota_mysql.py`, `test_ban_approval_mysql.py`, `test_admin_*_mysql.py` |
+| Route guards and session (Section 5.3) | Frontend unit tests with `node:test` | 267 tests, including a test that every route has an access entry |
 | End-to-end flows (FR-01 – FR-21) | Playwright against the real API: adoption flow, roles, BR-06, K23, BR-07, cancel dialogs | `e2e/`; HTML and JUnit reports as CI artifacts |
 | Deployment (ADR-06, NFR-10) | Three clean `docker compose up --build` runs each on Windows and Linux | `qa/portability.py`, `qa/README.md` |
 | Recovery (K30) | Ending the backend or MySQL process, `down`/`up`, backup and restore, measured by hand | `docs/10-deployment-plan.md`, Section 10 |
-| Code quality and technical debt | SonarQube Cloud analysis on every pull request | `sonar-project.properties`; results in the final submission |
+| Code quality and technical debt | SonarQube Cloud analysis on every pull request | Quality gate passed; Reliability, Security and Maintainability A; results in `docs/15-technical-debt-report.md` |
 
 ---
 
