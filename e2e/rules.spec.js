@@ -98,3 +98,43 @@ test('BR-07 ban rejects a pending application, blocks login and unban preserves 
   await login.goto('/my-applications')
   await expect(login.getByText('Rejected', { exact: true })).toBeVisible()
 })
+
+test('K35 keeps or cancels a reservation on Screen 15 and permits reapplication', async ({ browser, page }) => {
+  const { adopter, dog, form } = await startApplication(browser, page)
+  await apply(adopter)
+  await page.goto('/shelter/applications')
+  await row(page, dog).getByText('Review').click()
+  await confirm(page, 'Approve')
+  await expect(page.getByText(/is now reserved/)).toBeVisible()
+  await page.goto('/shelter/animals')
+  await row(page, dog).getByText('Handover').click()
+
+  const cancellations = []
+  page.on('request', request => {
+    if (request.method() === 'POST' && request.url().endsWith('/cancel-reservation')) {
+      cancellations.push(request.url())
+    }
+  })
+  await confirm(page, 'Cancel reservation', 'Keep reservation')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Cancel reservation' })).toBeEnabled()
+  expect(cancellations).toHaveLength(0)
+
+  const result = page.waitForResponse(r =>
+    r.request().method() === 'POST' && r.url().endsWith('/cancel-reservation'))
+  await confirm(page, 'Cancel reservation')
+  const response = await result
+  expect(response.status()).toBe(200)
+  expect(await response.json()).toMatchObject({ name: dog, status: 'Available', ownerAdopterId: null })
+  await expect(page.getByRole('status')).toContainText('Reservation cancelled')
+  expect(cancellations).toHaveLength(1)
+  await page.goto('/shelter/animals')
+  await expect(row(page, dog)).toContainText('Available')
+  await expect(row(page, dog).getByText('Handover')).toHaveCount(0)
+  await adopter.goto('/my-applications')
+  await expect(adopter.getByText('Rejected', { exact: true })).toBeVisible()
+  await adopter.goto(form)
+  await adopter.locator('[name=livingArrangement]').selectOption('HOUSE')
+  await apply(adopter)
+})
