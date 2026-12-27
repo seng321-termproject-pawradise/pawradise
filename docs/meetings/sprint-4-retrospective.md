@@ -15,7 +15,7 @@ Sources: [`sprint-4-standups.md`](sprint-4-standups.md), [`impediment-log.md`](i
 - The Sprint 3 actions A1 – A8 were applied: pull requests were smaller, opened from `develop`, reviewed and merged faster, and merged in an agreed order (K24, K33).
 - CI now checks much more automatically: SonarQube Cloud with backend and frontend coverage, the MySQL integration tests, the frontend tests and the Playwright end-to-end tests (K26 – K28). On 26 December all jobs passed: 684 backend tests, 267 frontend tests and 6 browser scenarios.
 - QA covered the final release from several sides: browser compatibility (55/55 runs, including Firefox and Edge), performance checks, deployment portability and the NFR-04 usability test (5/5 on every task).
-- The architecture document was aligned with the implemented code (v2.0) and updated for K35 (v2.1); the backlog is traceable from story to pull request, test and screen, and all 15 stories were checked against their acceptance criteria.
+- The architecture document was aligned with the implemented code (v2.0) and updated for K35 (v2.1) and K36 (v2.2, #214); the backlog is traceable from story to pull request, test and screen, and all 15 stories were checked against their acceptance criteria.
 - The Docker images were hardened and recovery, backup and restore were documented.
 - When a gap in the adoption flow was found (OI-01, a reservation could not be cancelled), the team agreed decision K35 in one day, kept it small, delivered backend, contract, tests, frontend and documents within the agreed deadline, and recorded it as the only exception to the code freeze.
 - Process records were kept during the sprint: stand-ups at the milestones, an impediment log, the Sprint 3 retrospective with input from every member, and a peer assessment confirmed by every member.
@@ -25,7 +25,7 @@ Sources: [`sprint-4-standups.md`](sprint-4-standups.md), [`impediment-log.md`](i
 - Open issues in the requirements (OI-01, OI-05 – OI-07) were closed only at the end of the project (K35, K36); they should be decided as soon as they are found.
 - The SonarQube quality gate blocked frontend pull requests for two days until frontend coverage was sent to Sonar (I-07).
 - Some fixes and final checks still moved to the last days before the submission, after the code freeze.
-- The date and length of the demo were not known in advance (I-08), so the rehearsal could not be timed exactly.
+- The date and length of the demo were not known until the last days (I-08), so the rehearsal could not be timed exactly.
 - The GitHub two-factor authentication requirement changed how members push; some members had to set up new credentials (I-06).
 
 ## 3. What we would do differently in the next project
