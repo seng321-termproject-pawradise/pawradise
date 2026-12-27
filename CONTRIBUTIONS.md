@@ -7,7 +7,7 @@
 | Project | Pawradise – Animal Shelter & Adoption System |
 | Repository | https://github.com/seng321-termproject-pawradise/pawradise |
 | Project Board | https://github.com/orgs/seng321-termproject-pawradise/projects/2 |
-| Releases | `sprint-1`, `sprint-2`, `sprint-3`, `v1.0.0` |
+| Releases | `sprint-1`, `sprint-2`, `sprint-3` |
 | Figma | [Pawradise – Figma file](https://www.figma.com/design/YkGpE92LK1feJznGD0ni8T/pawradise) |
 | Status as of | 2026-12-27 |
 
@@ -23,7 +23,7 @@ Pull requests without a note are merged into `develop`. Pull requests listed as 
 | İlayda Erşin | Product Owner | #158, #164, #198, #206 | #215 | #174, #197, #202, #214 |
 | Şevval Sıla Çelik | Scrum Master | #155, #157, #177, #201, #202 | – | #158, #184 |
 | Işıl Gültekin | Lead Software Architect | #173, #174, #192, #193, #195, #197, #203, #211, #212, #213, #214 | – | #155, #157, #158, #162, #164, #165, #166, #168, #170, #175, #177, #187, #189, #196, #198, #201, #202, #205, #206, #208, #210, #215 |
-| Efekan Coşkun | QA Engineer | #162, #165, #166, #168, #208, #210 | – | #173, #192, #193, #195, #202, #203, #211 |
+| Efekan Coşkun | QA Engineer | #162, #165, #166, #168, #208, #210 | – | #173, #192, #193, #195, #202, #203, #211, #214 |
 | Aslınur İlay Tekin | DevOps Engineer | #170, #175, #189 | – | #185, #202, #212, #213 |
 | Fatma Nur Kodak | Implementation and Integration Engineer | #184, #185, #187, #196, #205 | – | #202 |
 
@@ -390,7 +390,7 @@ Sprint 2 contributions cover documentation, verification planning and static rev
 
 - **Issues:** [#159](https://github.com/seng321-termproject-pawradise/pawradise/issues/159), [#160](https://github.com/seng321-termproject-pawradise/pawradise/issues/160), [#161](https://github.com/seng321-termproject-pawradise/pawradise/issues/161), [#167](https://github.com/seng321-termproject-pawradise/pawradise/issues/167), [#207](https://github.com/seng321-termproject-pawradise/pawradise/issues/207), [#209](https://github.com/seng321-termproject-pawradise/pawradise/issues/209)
 - **Merged pull requests:** [#162](https://github.com/seng321-termproject-pawradise/pawradise/pull/162), [#165](https://github.com/seng321-termproject-pawradise/pawradise/pull/165), [#166](https://github.com/seng321-termproject-pawradise/pawradise/pull/166), [#168](https://github.com/seng321-termproject-pawradise/pawradise/pull/168), [#208](https://github.com/seng321-termproject-pawradise/pawradise/pull/208), [#210](https://github.com/seng321-termproject-pawradise/pawradise/pull/210)
-- **Reviews:** [#173](https://github.com/seng321-termproject-pawradise/pawradise/pull/173), [#192](https://github.com/seng321-termproject-pawradise/pawradise/pull/192), [#193](https://github.com/seng321-termproject-pawradise/pawradise/pull/193), [#195](https://github.com/seng321-termproject-pawradise/pawradise/pull/195), [#202](https://github.com/seng321-termproject-pawradise/pawradise/pull/202), [#203](https://github.com/seng321-termproject-pawradise/pawradise/pull/203), [#211](https://github.com/seng321-termproject-pawradise/pawradise/pull/211)
+- **Reviews:** [#173](https://github.com/seng321-termproject-pawradise/pawradise/pull/173), [#192](https://github.com/seng321-termproject-pawradise/pawradise/pull/192), [#193](https://github.com/seng321-termproject-pawradise/pawradise/pull/193), [#195](https://github.com/seng321-termproject-pawradise/pawradise/pull/195), [#202](https://github.com/seng321-termproject-pawradise/pawradise/pull/202), [#203](https://github.com/seng321-termproject-pawradise/pawradise/pull/203), [#211](https://github.com/seng321-termproject-pawradise/pawradise/pull/211), [#214](https://github.com/seng321-termproject-pawradise/pawradise/pull/214)
 
 #### Commit History
 
