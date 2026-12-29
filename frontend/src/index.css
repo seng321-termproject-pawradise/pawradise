@@ -29,9 +29,20 @@ body {
 }
 
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: var(--primary);
   font-weight: 700;
   font-size: 22px;
+}
+
+/* Paw icon next to the Pawradise name (same SVG as the favicon). */
+.logo::before {
+  content: '';
+  width: 30px;
+  height: 30px;
+  background: url('/favicon.svg') center / contain no-repeat;
 }
 
 .workspace {
